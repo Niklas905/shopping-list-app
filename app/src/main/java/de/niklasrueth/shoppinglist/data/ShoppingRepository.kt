@@ -1,6 +1,7 @@
 package de.niklasrueth.shoppinglist.data
 
 import android.content.Context
+import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.ShoppingItem
 import de.niklasrueth.shoppinglist.model.ShoppingList
 import de.niklasrueth.shoppinglist.model.Store
@@ -59,5 +60,17 @@ class ShoppingRepository(context: Context) {
 
     suspend fun deleteStore(storeName: String) {
         dbHelper.deleteStore(storeName)
+    }
+
+    suspend fun getRecipes(): List<Recipe> {
+        return dbHelper.getAllRecipes()
+    }
+
+    suspend fun saveRecipe(recipe: Recipe) {
+        dbHelper.saveRecipe(recipe)
+    }
+
+    suspend fun deleteRecipe(recipeId: String) {
+        dbHelper.deleteRecipe(recipeId)
     }
 }

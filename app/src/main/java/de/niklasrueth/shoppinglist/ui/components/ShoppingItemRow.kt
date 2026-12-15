@@ -1,51 +1,30 @@
 package de.niklasrueth.shoppinglist.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.ShoppingItem
-
-private val MinusIcon: ImageVector
-    get() = ImageVector.Builder(
-        name = "Minus",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).apply {
-        path(fill = SolidColor(Color.Black)) {
-            moveTo(19f, 13f)
-            horizontalLineTo(5f)
-            verticalLineTo(11f)
-            horizontalLineTo(19f)
-            close()
-        }
-    }.build()
 
 @Composable
 fun ShoppingItemRow(
@@ -55,90 +34,80 @@ fun ShoppingItemRow(
     onToggleChecked: () -> Unit = {},
     onQuantityChange: (Int) -> Unit = {},
 ) {
-    val textColor = if (item.isChecked) {
-        Color(0xFF94A3B8)
+    val colors = MaterialTheme.colorScheme
+    val textColor = if (item.isChecked) colors.outline else colors.onSurface
+    val toggleModifier = if (isReadOnly) {
+        Modifier
     } else {
-        MaterialTheme.colorScheme.onSurface
+        Modifier.toggleable(
+            value = item.isChecked,
+            role = Role.Checkbox,
+            onValueChange = { onToggleChecked() },
+        )
     }
 
-    val textDecoration = if (item.isChecked) {
-        TextDecoration.LineThrough
-    } else {
-        TextDecoration.None
-    }
-
-    val displayName = if (item.quantity > 1) {
-        "${item.quantity} ${item.name}"
-    } else {
-        item.name
-    }
-
-    val surfaceModifier = if (!isReadOnly) {
-        modifier
+    Row(
+        modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .clickable { onToggleChecked() }
-    } else {
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-    }
-
-    Surface(
-        modifier = surfaceModifier,
-        shape = RoundedCornerShape(14.dp),
-        color = if (item.isChecked) {
-            MaterialTheme.colorScheme.surface.copy(alpha = 0.45f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-        },
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
+            .then(toggleModifier)
+            .heightIn(min = 54.dp)
+            .padding(start = 16.dp, end = if (isReadOnly) 16.dp else 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
+        if (!isReadOnly) {
+            CheckMark(isChecked = item.isChecked)
+            Spacer(modifier = Modifier.width(14.dp))
+        }
+        Text(
+            text = item.name,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (!isReadOnly) {
-                Checkbox(
-                    checked = item.isChecked,
-                    onCheckedChange = { onToggleChecked() },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = MaterialTheme.colorScheme.primary,
-                        uncheckedColor = MaterialTheme.colorScheme.outline,
-                    ),
+                .weight(1f)
+                .padding(vertical = 12.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = textColor,
+            textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (isReadOnly) {
+            if (item.quantity > 1) {
+                Text(
+                    text = "${item.quantity} ×",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onSurfaceVariant,
                 )
-                Spacer(modifier = Modifier.width(4.dp))
             }
-            Text(
-                text = displayName,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    color = textColor,
-                    textDecoration = textDecoration,
-                ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+        } else {
+            QuantityStepper(
+                quantity = item.quantity,
+                onQuantityChange = onQuantityChange,
+                textColor = textColor,
             )
-            if (!isReadOnly) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { onQuantityChange(item.quantity - 1) }) {
-                        Icon(
-                            imageVector = MinusIcon,
-                            contentDescription = "Verringern",
-                            tint = MaterialTheme.colorScheme.outline,
-                        )
-                    }
-                    IconButton(onClick = { onQuantityChange(item.quantity + 1) }) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Erhöhen",
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
+        }
+    }
+}
+
+@Composable
+private fun CheckMark(isChecked: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val fill = if (isChecked) {
+        Modifier.background(colors.surfaceContainerHighest, CircleShape)
+    } else {
+        Modifier.border(1.5.dp, colors.outline, CircleShape)
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(22.dp)
+            .then(fill),
+    ) {
+        if (isChecked) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
         }
     }
 }

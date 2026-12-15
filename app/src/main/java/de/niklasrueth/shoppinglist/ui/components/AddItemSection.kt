@@ -1,314 +1,226 @@
 package de.niklasrueth.shoppinglist.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import de.niklasrueth.shoppinglist.config.StoreConfig
+import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.Store
 
-@OptIn(ExperimentalFoundationApi::class)
+private const val FORM_ANIMATION_MILLIS = 300
+
+/** Was der Eingabebereich gerade zeigt. */
+private sealed interface InputMode {
+    data object AddItem : InputMode
+    data object AddStore : InputMode
+    data class RemoveStore(val store: Store) : InputMode
+}
+
+/**
+ * Inhalt des Eingabebereichs: Geschäfte und Eintragsfeld, das Formular für ein neues Geschäft
+ * oder die Rückfrage vor dem Entfernen.
+ * Die Glasfläche dahinter kommt über [modifier].
+ */
 @Composable
 fun AddItemSection(
     newItemText: String,
     onNewItemTextChange: (String) -> Unit,
     selectedStore: String,
     onStoreChange: (String) -> Unit,
-    onStoreLongClick: (String) -> Unit,
+    onRemoveStore: (String) -> Unit,
     stores: List<Store>,
-    onOpenAddStoreDialog: () -> Unit,
+    onAddStore: (name: String, colorHex: String) -> Unit,
     onAddItem: () -> Unit,
+    recipeSuggestions: List<Recipe>,
+    onAddRecipe: (Recipe) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    var mode by remember { mutableStateOf<InputMode>(InputMode.AddItem) }
+    var wasStoreAdded by remember { mutableStateOf(false) }
+    val storeListState = rememberLazyListState()
+    val itemFocusRequester = remember { FocusRequester() }
+    // Bleiben beim Zuklappen stehen, damit die Zeilen nicht schon vor der Animation verschwinden
+    var shownSuggestions by remember { mutableStateOf(recipeSuggestions) }
+    if (recipeSuggestions.isNotEmpty()) shownSuggestions = recipeSuggestions
+
+    AnimatedContent(
+        targetState = mode,
+        transitionSpec = {
+            // Das Formular kommt von rechts, wo der Plus-Knopf sitzt, und verschwindet dorthin
+            // Erst ausblenden, dann einblenden, damit sich die Texte nicht überlagern
+            val direction = if (targetState == InputMode.AddItem) -1 else 1
+            val enter = slideInHorizontally(tween(FORM_ANIMATION_MILLIS)) { direction * it / 5 } +
+                fadeIn(tween(FORM_ANIMATION_MILLIS * 2 / 3, delayMillis = FORM_ANIMATION_MILLIS / 3))
+            val exit = slideOutHorizontally(tween(FORM_ANIMATION_MILLIS)) { -direction * it / 5 } +
+                fadeOut(tween(FORM_ANIMATION_MILLIS / 3))
+            enter togetherWith exit using SizeTransform(clip = false)
+        },
+        label = "inputMode",
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // Horizontale Liste der Geschäfte + Plus-Button zum Hinzufügen
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            items(stores) { store ->
-                val isSelected = selectedStore.equals(store.name, ignoreCase = true)
-                val chipColor = store.color
-                Surface(
-                    shape = FilterChipDefaults.shape,
-                    color = if (isSelected) chipColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (isSelected) chipColor else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                    ),
-                    modifier = Modifier.combinedClickable(
-                        onClick = { onStoreChange(store.name) },
-                        onLongClick = { onStoreLongClick(store.name) },
-                    ),
-                ) {
-                    Row(
+    ) { currentMode ->
+        when (currentMode) {
+            InputMode.AddStore -> AddStoreForm(
+                onCancel = { mode = InputMode.AddItem },
+                onConfirm = { name, colorHex ->
+                    onAddStore(name, colorHex)
+                    wasStoreAdded = true
+                    mode = InputMode.AddItem
+                },
+            )
+
+            is InputMode.RemoveStore -> RemoveStoreConfirmation(
+                store = currentMode.store,
+                onCancel = { mode = InputMode.AddItem },
+                onConfirm = {
+                    onRemoveStore(currentMode.store.name)
+                    mode = InputMode.AddItem
+                },
+            )
+
+            InputMode.AddItem -> {
+                // Nach dem Anlegen das neue Geschäft zeigen und direkt weitertippen lassen
+                LaunchedEffect(wasStoreAdded) {
+                    if (wasStoreAdded) {
+                        itemFocusRequester.requestFocus()
+                        val index = stores.indexOfFirst { it.name.equals(selectedStore, ignoreCase = true) }
+                        if (index >= 0) storeListState.scrollToItem(index)
+                        wasStoreAdded = false
+                    }
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    AnimatedVisibility(visible = recipeSuggestions.isNotEmpty()) {
+                        RecipeSuggestions(
+                            recipes = shownSuggestions,
+                            onSelect = onAddRecipe,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                    LazyRow(
+                        state = storeListState,
+                        contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        StoreColorDot(color = chipColor)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = store.name,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
+                        items(stores) { store ->
+                            StoreChip(
+                                store = store,
+                                isSelected = selectedStore.equals(store.name, ignoreCase = true),
+                                onClick = { onStoreChange(store.name) },
+                                onLongClick = { mode = InputMode.RemoveStore(store) },
+                            )
+                        }
+                        item {
+                            IconButton(
+                                onClick = { mode = InputMode.AddStore },
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Geschäft hinzufügen",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 24.dp, end = 10.dp, top = 2.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlassTextField(
+                            value = newItemText,
+                            onValueChange = onNewItemTextChange,
+                            placeholder = "Neuer Eintrag",
+                            onDone = onAddItem,
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(itemFocusRequester),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        GlassActionButton(
+                            icon = Icons.Default.Add,
+                            contentDescription = "Hinzufügen",
+                            enabled = newItemText.isNotBlank(),
+                            onClick = onAddItem,
                         )
                     }
                 }
-            }
-            item {
-                FilterChip(
-                    selected = false,
-                    onClick = onOpenAddStoreDialog,
-                    label = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Geschäft hinzufügen",
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Hinzufügen")
-                        }
-                    },
-                )
-            }
-        }
-
-        // Neuer Eintrag Textfeld + Button
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = newItemText,
-                onValueChange = onNewItemTextChange,
-                label = { Text("Neuer Eintrag") },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onAddItem() }),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = onAddItem,
-                enabled = newItemText.isNotBlank(),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Hinzufügen",
-                )
             }
         }
     }
 }
 
 @Composable
-fun AddStoreDialog(
-    onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit,
+private fun StoreChip(
+    store: Store,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
-    var storeName by remember { mutableStateOf("") }
-    var selectedColorHex by remember { mutableStateOf(StoreConfig.PRESET_COLORS.first()) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Neues Geschäft hinzufügen") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = storeName,
-                    onValueChange = { storeName = it },
-                    label = { Text("Name des Geschäfts") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Text(
-                    text = "Farbe wählen:",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    items(StoreConfig.PRESET_COLORS) { hex ->
-                        val parsedColor = try {
-                            Color(android.graphics.Color.parseColor(hex))
-                        } catch (e: Exception) {
-                            Color(0xFF009688)
-                        }
-                        val isSelected = hex.equals(selectedColorHex, ignoreCase = true)
-
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(parsedColor, CircleShape)
-                                .border(
-                                    width = if (isSelected) 3.dp else 0.dp,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                    shape = CircleShape,
-                                )
-                                .clickable { selectedColorHex = hex },
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (storeName.isNotBlank()) {
-                        onConfirm(storeName.trim(), selectedColorHex)
-                    }
-                },
-                enabled = storeName.isNotBlank(),
-            ) {
-                Text("Hinzufügen")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
-            }
-        },
-    )
-}
-
-@Composable
-fun DeleteStoreDialog(
-    storeName: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Geschäft entfernen") },
-        text = { Text("Möchtest du '$storeName' aus der Schnellauswahl entfernen?") },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text("Entfernen", color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
-            }
-        },
-    )
-}
-
-@Composable
-fun RenameListDialog(
-    currentName: String,
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit,
-) {
-    var listName by remember { mutableStateOf(currentName) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Einkaufsliste umbenennen") },
-        text = {
-            OutlinedTextField(
-                value = listName,
-                onValueChange = { listName = it },
-                label = { Text("Name der Liste") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    if (listName.isNotBlank()) {
-                        onConfirm(listName.trim())
-                    }
-                },
-                enabled = listName.isNotBlank(),
-            ) {
-                Text("Speichern")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
-            }
-        },
-    )
-}
-
-@Composable
-fun DeleteListDialog(
-    listName: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Einkaufsliste löschen") },
-        text = { Text("Möchtest du die Einkaufsliste '$listName' wirklich endgültig löschen?") },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text("Löschen", color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
-            }
-        },
-    )
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (isSelected) colors.onSurface.copy(alpha = 0.12f) else Color.Transparent)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { selected = isSelected }
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 14.dp),
+    ) {
+        StoreColorDot(color = store.color)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = store.name,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (isSelected) colors.onSurface else colors.onSurfaceVariant,
+        )
+    }
 }

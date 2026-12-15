@@ -4,7 +4,10 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 import de.niklasrueth.shoppinglist.config.StoreConfig
+import de.niklasrueth.shoppinglist.model.Recipe
+import de.niklasrueth.shoppinglist.model.RecipeIngredient
 import de.niklasrueth.shoppinglist.model.ShoppingItem
 import de.niklasrueth.shoppinglist.model.ShoppingList
 import de.niklasrueth.shoppinglist.model.Store
@@ -20,7 +23,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "shopping_list.db"
-        private const val DATABASE_VERSION = 6
+        private const val DATABASE_VERSION = 7
 
         private const val TABLE_LISTS = "shopping_lists"
         private const val COLUMN_LIST_ID = "id"
@@ -39,6 +42,17 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
         private const val TABLE_STORES = "stores"
         private const val COLUMN_STORE_NAME = "name"
         private const val COLUMN_STORE_COLOR = "color"
+
+        private const val TABLE_RECIPES = "recipes"
+        private const val COLUMN_RECIPE_ID = "id"
+        private const val COLUMN_RECIPE_NAME = "name"
+
+        private const val TABLE_INGREDIENTS = "recipe_ingredients"
+        private const val COLUMN_INGREDIENT_ID = "id"
+        private const val COLUMN_INGREDIENT_RECIPE_ID = "recipe_id"
+        private const val COLUMN_INGREDIENT_NAME = "name"
+        private const val COLUMN_INGREDIENT_QUANTITY = "quantity"
+        private const val COLUMN_INGREDIENT_POSITION = "position"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -90,6 +104,30 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             put(COLUMN_LIST_IS_ARCHIVED, 0)
         }
         db.insert(TABLE_LISTS, null, listValues)
+
+        createRecipeTables(db)
+    }
+
+    private fun createRecipeTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_RECIPES (
+                $COLUMN_RECIPE_ID TEXT PRIMARY KEY,
+                $COLUMN_RECIPE_NAME TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_INGREDIENTS (
+                $COLUMN_INGREDIENT_ID TEXT PRIMARY KEY,
+                $COLUMN_INGREDIENT_RECIPE_ID TEXT NOT NULL,
+                $COLUMN_INGREDIENT_NAME TEXT NOT NULL,
+                $COLUMN_INGREDIENT_QUANTITY INTEGER NOT NULL DEFAULT 1,
+                $COLUMN_INGREDIENT_POSITION INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -169,6 +207,9 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 }
                 db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
             }
+        }
+        if (oldVersion < 7) {
+            createRecipeTables(db)
         }
     }
 
@@ -369,5 +410,76 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             "$COLUMN_STORE_NAME = ?",
             arrayOf(storeName),
         )
+    }
+
+    suspend fun getAllRecipes(): List<Recipe> = withContext(Dispatchers.IO) {
+        val db = readableDatabase
+        val ingredients = mutableMapOf<String, MutableList<RecipeIngredient>>()
+        db.query(
+            TABLE_INGREDIENTS,
+            arrayOf(
+                COLUMN_INGREDIENT_ID,
+                COLUMN_INGREDIENT_RECIPE_ID,
+                COLUMN_INGREDIENT_NAME,
+                COLUMN_INGREDIENT_QUANTITY,
+            ),
+            null,
+            null,
+            null,
+            null,
+            COLUMN_INGREDIENT_POSITION,
+        ).use { c ->
+            while (c.moveToNext()) {
+                ingredients.getOrPut(c.getString(1)) { mutableListOf() } +=
+                    RecipeIngredient(id = c.getString(0), name = c.getString(2), quantity = c.getInt(3))
+            }
+        }
+
+        val recipes = mutableListOf<Recipe>()
+        db.query(
+            TABLE_RECIPES,
+            arrayOf(COLUMN_RECIPE_ID, COLUMN_RECIPE_NAME),
+            null,
+            null,
+            null,
+            null,
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                val id = c.getString(0)
+                recipes += Recipe(id = id, name = c.getString(1), ingredients = ingredients[id].orEmpty())
+            }
+        }
+        recipes
+    }
+
+    /** Speichert das Rezept mit allen Zutaten und ersetzt dabei den vorherigen Stand. */
+    suspend fun saveRecipe(recipe: Recipe) = withContext(Dispatchers.IO) {
+        writableDatabase.transaction {
+            val recipeValues = ContentValues().apply {
+                put(COLUMN_RECIPE_ID, recipe.id)
+                put(COLUMN_RECIPE_NAME, recipe.name)
+            }
+            insertWithOnConflict(TABLE_RECIPES, null, recipeValues, SQLiteDatabase.CONFLICT_REPLACE)
+
+            delete(TABLE_INGREDIENTS, "$COLUMN_INGREDIENT_RECIPE_ID = ?", arrayOf(recipe.id))
+            recipe.ingredients.forEachIndexed { position, ingredient ->
+                val values = ContentValues().apply {
+                    put(COLUMN_INGREDIENT_ID, ingredient.id)
+                    put(COLUMN_INGREDIENT_RECIPE_ID, recipe.id)
+                    put(COLUMN_INGREDIENT_NAME, ingredient.name)
+                    put(COLUMN_INGREDIENT_QUANTITY, ingredient.quantity)
+                    put(COLUMN_INGREDIENT_POSITION, position)
+                }
+                insertOrThrow(TABLE_INGREDIENTS, null, values)
+            }
+        }
+    }
+
+    suspend fun deleteRecipe(recipeId: String) = withContext(Dispatchers.IO) {
+        writableDatabase.transaction {
+            delete(TABLE_INGREDIENTS, "$COLUMN_INGREDIENT_RECIPE_ID = ?", arrayOf(recipeId))
+            delete(TABLE_RECIPES, "$COLUMN_RECIPE_ID = ?", arrayOf(recipeId))
+        }
     }
 }

@@ -1,25 +1,44 @@
 package de.niklasrueth.shoppinglist.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.ShoppingItem
+import de.niklasrueth.shoppinglist.model.openQuantity
+import de.niklasrueth.shoppinglist.model.totalQuantity
 
 @Composable
 fun StoreCategoryCard(
@@ -28,47 +47,106 @@ fun StoreCategoryCard(
     storeColor: Color = Color(0xFF009688),
     items: List<ShoppingItem>,
     isReadOnly: Boolean,
+    isExpanded: Boolean,
+    onToggleExpanded: () -> Unit,
     onToggleChecked: (ShoppingItem) -> Unit,
     onQuantityChange: (ShoppingItem, Int) -> Unit,
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp)),
-        shape = RoundedCornerShape(20.dp),
-        color = storeColor.copy(alpha = 0.15f),
-        border = BorderStroke(1.5.dp, storeColor.copy(alpha = 0.4f)),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // Geschäft Überschrift ("Große Bubble" Header mit Farbkreis)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-            ) {
-                StoreColorDot(color = storeColor, size = 14.dp)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = storeName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+    Column(modifier = modifier.fillMaxWidth()) {
+        StoreCategoryHeader(
+            storeName = storeName,
+            storeColor = storeColor,
+            openQuantity = items.openQuantity(),
+            totalQuantity = items.totalQuantity(),
+            isExpanded = isExpanded,
+            onClick = onToggleExpanded,
+        )
 
-            // Einzelne Einträge ("Individuelle Bubbles")
-            items.forEach { item ->
-                ShoppingItemRow(
-                    item = item,
-                    isReadOnly = isReadOnly,
-                    onToggleChecked = { onToggleChecked(item) },
-                    onQuantityChange = { newQty -> onQuantityChange(item, newQty) },
-                )
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Column {
+                    items.forEachIndexed { index, item ->
+                        key(item.id) {
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(start = if (isReadOnly) 16.dp else 52.dp),
+                                    thickness = 0.5.dp,
+                                )
+                            }
+                            ShoppingItemRow(
+                                item = item,
+                                isReadOnly = isReadOnly,
+                                onToggleChecked = { onToggleChecked(item) },
+                                onQuantityChange = { newQty -> onQuantityChange(item, newQty) },
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun StoreCategoryHeader(
+    storeName: String,
+    storeColor: Color,
+    openQuantity: Int,
+    totalQuantity: Int,
+    isExpanded: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val arrowRotation by animateFloatAsState(if (isExpanded) 0f else -90f, label = "arrowRotation")
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(
+                onClickLabel = if (isExpanded) "Zuklappen" else "Aufklappen",
+                onClick = onClick,
+            )
+            .semantics { stateDescription = if (isExpanded) "Aufgeklappt" else "Zugeklappt" }
+            .heightIn(min = 48.dp)
+            .padding(start = 16.dp, end = 12.dp),
+    ) {
+        StoreColorDot(color = storeColor)
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = storeName,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = "$openQuantity / $totalQuantity",
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.semantics {
+                contentDescription = "$openQuantity offen, $totalQuantity gesamt"
+            },
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Icon(
+            imageVector = Icons.Default.KeyboardArrowDown,
+            contentDescription = null,
+            tint = colors.outline,
+            modifier = Modifier
+                .size(22.dp)
+                .graphicsLayer { rotationZ = arrowRotation },
+        )
     }
 }
