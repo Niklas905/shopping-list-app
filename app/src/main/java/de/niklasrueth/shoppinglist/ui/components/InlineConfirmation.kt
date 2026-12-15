@@ -2,7 +2,6 @@ package de.niklasrueth.shoppinglist.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,7 +38,7 @@ fun DeleteConfirmation(
     ) {
         Text(
             text = "Endgültig löschen?",
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -56,7 +55,7 @@ fun DeleteConfirmation(
     }
 }
 
-/** Rückfrage im Eingabebereich, bevor ein Geschäft aus der Auswahl verschwindet. */
+/** Rückfrage in der Zeile des Geschäfts, bevor es gelöscht wird. Seine Einträge bleiben erhalten. */
 @Composable
 fun RemoveStoreConfirmation(
     store: Store,
@@ -64,47 +63,30 @@ fun RemoveStoreConfirmation(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     BackHandler(onBack = onCancel)
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp, top = 10.dp)
-                .heightIn(min = 40.dp),
-        ) {
-            StoreColorDot(color = store.color)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = store.name,
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 24.dp, end = 10.dp, top = 2.dp, bottom = 10.dp),
-        ) {
-            Text(
-                text = "Geschäft entfernen?",
-                style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            ConfirmActions(
-                cancelDescription = "Entfernen abbrechen",
-                confirmDescription = "Geschäft entfernen",
-                onCancel = onCancel,
-                onConfirm = onConfirm,
-                isDestructive = true,
-            )
-        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .padding(start = 16.dp, end = 6.dp),
+    ) {
+        StoreColorDot(color = store.color, size = 12.dp)
+        Spacer(modifier = Modifier.width(14.dp))
+        Text(
+            text = "${store.name} löschen?",
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        ConfirmActions(
+            cancelDescription = "Löschen abbrechen",
+            confirmDescription = "Geschäft löschen",
+            onCancel = onCancel,
+            onConfirm = onConfirm,
+            isDestructive = true,
+        )
     }
 }

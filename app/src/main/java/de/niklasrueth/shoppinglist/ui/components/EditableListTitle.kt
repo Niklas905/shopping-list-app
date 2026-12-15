@@ -63,7 +63,7 @@ fun EditableListTitle(
         ) {
             Text(
                 text = name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -99,7 +99,7 @@ private fun ListTitleField(
             value = value,
             onValueChange = { value = it },
             singleLine = true,
-            textStyle = MaterialTheme.typography.titleMedium.copy(color = color),
+            textStyle = MaterialTheme.typography.titleLarge.copy(color = color),
             cursorBrush = SolidColor(color),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

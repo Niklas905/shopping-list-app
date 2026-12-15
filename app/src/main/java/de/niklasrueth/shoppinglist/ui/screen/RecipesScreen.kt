@@ -9,27 +9,19 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,17 +41,20 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
+import de.niklasrueth.shoppinglist.ui.components.BackButton
 import de.niklasrueth.shoppinglist.ui.components.DeleteConfirmation
 import de.niklasrueth.shoppinglist.ui.components.EditableListTitle
-import de.niklasrueth.shoppinglist.ui.components.GlassActionButton
-import de.niklasrueth.shoppinglist.ui.components.GlassTextField
+import de.niklasrueth.shoppinglist.ui.components.InputActionButton
+import de.niklasrueth.shoppinglist.ui.components.InputBox
+import de.niklasrueth.shoppinglist.ui.components.InputTextField
+import de.niklasrueth.shoppinglist.ui.components.ListPage
 import de.niklasrueth.shoppinglist.ui.components.QuantityStepper
+import de.niklasrueth.shoppinglist.ui.components.RowDivider
 import de.niklasrueth.shoppinglist.ui.components.ingredientCountText
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
 
@@ -283,7 +278,7 @@ private fun RecipeEditor(
     }
 }
 
-/** Gemeinsamer Aufbau beider Seiten: Kopfzeile, scrollende Karte und Eingabefeld unten. */
+/** Seite mit einem einfachen Textfeld zum Hinzufügen. */
 @Composable
 private fun RecipePage(
     header: @Composable RowScope.() -> Unit,
@@ -294,8 +289,6 @@ private fun RecipePage(
     focusInput: Boolean = false,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
     var text by rememberSaveable { mutableStateOf("") }
     var submitCount by remember { mutableIntStateOf(0) }
@@ -309,94 +302,39 @@ private fun RecipePage(
     }
 
     LaunchedEffect(focusInput) { if (focusInput) focusRequester.requestFocus() }
-    // Neue Zeilen kommen unten dazu und sollen sichtbar sein
-    LaunchedEffect(submitCount, scrollState.maxValue) {
-        if (submitCount > 0) scrollState.animateScrollTo(scrollState.maxValue)
-    }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
-                .height(48.dp),
-            content = header,
-        )
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-        ) {
-            if (itemCount == 0) {
-                Text(
-                    text = emptyText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 32.dp),
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+    ListPage(
+        header = header,
+        itemCount = itemCount,
+        emptyText = emptyText,
+        addedCount = submitCount,
+        input = {
+            InputBox {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 24.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
                 ) {
-                    Surface(shape = RoundedCornerShape(22.dp), color = colors.surface) {
-                        Column(content = rows)
-                    }
+                    InputTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        placeholder = inputPlaceholder,
+                        onDone = { submit() },
+                        capitalization = KeyboardCapitalization.Sentences,
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    InputActionButton(
+                        icon = Icons.Default.Add,
+                        contentDescription = "Hinzufügen",
+                        enabled = text.isNotBlank(),
+                        onClick = { submit() },
+                    )
                 }
             }
-        }
-
-        Surface(
-            shape = RoundedCornerShape(32.dp),
-            color = colors.surface,
-            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 24.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
-            ) {
-                GlassTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    placeholder = inputPlaceholder,
-                    onDone = { submit() },
-                    capitalization = KeyboardCapitalization.Sentences,
-                    modifier = Modifier
-                        .weight(1f)
-                        .focusRequester(focusRequester),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                GlassActionButton(
-                    icon = Icons.Default.Add,
-                    contentDescription = "Hinzufügen",
-                    enabled = text.isNotBlank(),
-                    onClick = { submit() },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Zurück",
-        )
-    }
-}
-
-@Composable
-private fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = 16.dp),
-        thickness = 0.5.dp,
+        },
+        rows = rows,
     )
 }
 

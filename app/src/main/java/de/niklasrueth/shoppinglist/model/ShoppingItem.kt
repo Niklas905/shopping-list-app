@@ -8,6 +8,6 @@ data class ShoppingItem(
     val listId: String = "",
     val name: String,
     val quantity: Int = 1,
-    val store: String = StoreConfig.DEFAULT_STORE,
+    val store: String = StoreConfig.NO_STORE,
     val isChecked: Boolean = false,
 )

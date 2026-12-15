@@ -1,10 +1,11 @@
 package de.niklasrueth.shoppinglist.ui.screen
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,6 +57,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -73,21 +74,19 @@ import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
 import de.niklasrueth.shoppinglist.model.Recipe
+import de.niklasrueth.shoppinglist.model.RecipeIngredient
 import de.niklasrueth.shoppinglist.model.ShoppingItem
 import de.niklasrueth.shoppinglist.model.ShoppingList
 import de.niklasrueth.shoppinglist.model.Store
 import de.niklasrueth.shoppinglist.model.groupByStoreOpenFirst
-import de.niklasrueth.shoppinglist.model.mergeRecipe
+import de.niklasrueth.shoppinglist.model.mergeItems
 import de.niklasrueth.shoppinglist.model.suggestionsFor
 import de.niklasrueth.shoppinglist.ui.components.AddItemSection
 import de.niklasrueth.shoppinglist.ui.components.DeleteConfirmation
 import de.niklasrueth.shoppinglist.ui.components.EditableListTitle
-import de.niklasrueth.shoppinglist.ui.components.expandingWidth
+import de.niklasrueth.shoppinglist.ui.components.InputBox
 import de.niklasrueth.shoppinglist.ui.components.RecipeIcon
 import de.niklasrueth.shoppinglist.ui.components.StoreCategoryCard
-import de.niklasrueth.shoppinglist.ui.glass.glassBackdrop
-import de.niklasrueth.shoppinglist.ui.glass.liquidGlass
-import de.niklasrueth.shoppinglist.ui.glass.rememberGlassBackdrop
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -98,10 +97,6 @@ import kotlinx.coroutines.launch
 private enum class TitleMode { SHOW, RENAME, CONFIRM_DELETE }
 
 private const val TITLE_ANIMATION_MILLIS = 280
-
-/** Breite der Glasfläche rechts oben: Archivieren und Plus, bei archivierten Listen nur Löschen. */
-private val ActiveListActionsWidth = 104.dp
-private val ArchivedListActionsWidth = 52.dp
 
 private val ArchiveIconVector: ImageVector
     get() = ImageVector.Builder(
@@ -150,6 +145,10 @@ private val ArchiveIconVector: ImageVector
 fun HomeScreen(
     repository: ShoppingRepository? = null,
     recipes: List<Recipe> = emptyList(),
+    stores: List<Store> = emptyList(),
+    selectedStore: Store? = null,
+    onSelectStore: (Store?) -> Unit = {},
+    itemsVersion: Int = 0,
     onOpenRecipes: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
@@ -161,9 +160,7 @@ fun HomeScreen(
     var activeListId by remember { mutableStateOf<String?>(null) }
 
     val shoppingItems = remember { mutableStateListOf<ShoppingItem>() }
-    val storesList = remember { mutableStateListOf<Store>() }
     var newItemText by remember { mutableStateOf("") }
-    var selectedStore by remember { mutableStateOf(StoreConfig.DEFAULT_STORE) }
     var titleMode by remember { mutableStateOf(TitleMode.SHOW) }
     // Zugeklappte Geschäfte, getrennt je Liste (Schlüssel: Listen-ID und Geschäft)
     var collapsedStores by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -185,17 +182,21 @@ fun HomeScreen(
                 shoppingItems.clear()
                 shoppingItems.addAll(items)
             }
-
-            val storesFromDb = repository.getStores()
-            storesList.clear()
-            storesList.addAll(storesFromDb)
         } else {
             val mockList = ShoppingList()
             allLists.clear()
             allLists.add(mockList)
             activeListId = mockList.id
-            storesList.clear()
-            storesList.addAll(StoreConfig.INITIAL_STORES)
+        }
+    }
+
+    // Umbenannte oder gelöschte Geschäfte ändern auch die Einträge der offenen Liste
+    LaunchedEffect(itemsVersion) {
+        val listId = activeListId
+        if (itemsVersion > 0 && listId != null && repository != null) {
+            val items = repository.getItemsForList(listId)
+            shoppingItems.clear()
+            shoppingItems.addAll(items)
         }
     }
 
@@ -344,35 +345,17 @@ fun HomeScreen(
         }
     }
 
-    fun handleAddItem() {
-        val targetListId = activeListId ?: return
-        if (newItemText.isNotBlank() && currentList?.isArchived == false) {
-            val storeName = selectedStore.ifBlank { StoreConfig.DEFAULT_STORE }.trim()
-            val newItem = ShoppingItem(
-                listId = targetListId,
-                name = newItemText.trim(),
-                store = storeName,
-            )
-            shoppingItems.add(newItem)
-            // Neuer Eintrag soll sichtbar sein, auch wenn das Geschäft zugeklappt war
-            collapsedStores = collapsedStores - "$targetListId|$storeName"
-            newItemText = ""
-            coroutineScope.launch {
-                repository?.addItem(newItem)
-            }
-        }
-    }
-
-    /** Legt alle Zutaten des Rezepts beim gewählten Geschäft in die Liste. */
-    fun handleAddRecipe(recipe: Recipe) {
+    /** Fügt Einträge beim gewählten Geschäft hinzu. Was dort schon offen steht, bekommt nur eine höhere Menge. */
+    fun addToList(newItems: List<RecipeIngredient>) {
         val targetListId = activeListId ?: return
         if (currentList?.isArchived != false) return
-        val storeName = selectedStore.ifBlank { StoreConfig.DEFAULT_STORE }.trim()
-        val merge = shoppingItems.mergeRecipe(recipe, targetListId, storeName)
+        val storeName = selectedStore?.name ?: StoreConfig.NO_STORE
+        val merge = shoppingItems.mergeItems(newItems, targetListId, storeName)
         merge.updated.forEach { item ->
             shoppingItems[shoppingItems.indexOfFirst { it.id == item.id }] = item
         }
         shoppingItems.addAll(merge.added)
+        // Neue Einträge sollen sichtbar sein, auch wenn das Geschäft zugeklappt war
         collapsedStores = collapsedStores - "$targetListId|$storeName"
         newItemText = ""
         coroutineScope.launch {
@@ -381,28 +364,8 @@ fun HomeScreen(
         }
     }
 
-    fun handleAddStore(newStoreName: String, colorHex: String) {
-        val trimmed = newStoreName.trim()
-        if (trimmed.isNotBlank() && storesList.none { it.name.equals(trimmed, ignoreCase = true) }) {
-            val newStore = Store(name = trimmed, colorHex = colorHex)
-            storesList.add(newStore)
-            selectedStore = trimmed
-            coroutineScope.launch {
-                repository?.addStore(newStore)
-            }
-        } else if (trimmed.isNotBlank()) {
-            selectedStore = trimmed
-        }
-    }
-
-    fun handleDeleteStore(storeName: String) {
-        storesList.removeIf { it.name.equals(storeName, ignoreCase = true) }
-        if (selectedStore.equals(storeName, ignoreCase = true)) {
-            selectedStore = storesList.firstOrNull()?.name ?: StoreConfig.DEFAULT_STORE
-        }
-        coroutineScope.launch {
-            repository?.deleteStore(storeName)
-        }
+    fun handleAddItem() {
+        if (newItemText.isNotBlank()) addToList(listOf(RecipeIngredient(name = newItemText.trim())))
     }
 
     val activeLists = allLists.filter { !it.isArchived }.sortedByDescending { it.createdAt }
@@ -471,7 +434,6 @@ fun HomeScreen(
         },
     ) {
         val listState = rememberLazyListState()
-        val backdrop = rememberGlassBackdrop { listState.layoutInfo }
         val background = MaterialTheme.colorScheme.background
         val focusManager = LocalFocusManager.current
         val isTitleExpanded = titleMode != TitleMode.SHOW
@@ -482,25 +444,17 @@ fun HomeScreen(
             titleMode = TitleMode.SHOW
         }
 
-        val titleExpansion by animateFloatAsState(
-            targetValue = if (isTitleExpanded) 1f else 0f,
-            animationSpec = tween(TITLE_ANIMATION_MILLIS),
-            label = "titleExpansion",
-        )
         val density = LocalDensity.current
         var topBarHeight by remember { mutableStateOf(0.dp) }
         var bottomBarHeight by remember { mutableStateOf(0.dp) }
         val isArchived = currentList?.isArchived == true
-        val listActionsWidth = if (isArchived) ArchivedListActionsWidth else ActiveListActionsWidth
 
         // Ohne Scaffold/Surface muss die helle Symbolfarbe selbst gesetzt werden
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
             Box(modifier = Modifier.fillMaxSize()) {
-                // Alles in dieser Box ist durch das Glas zu sehen
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .glassBackdrop(backdrop)
                         .background(background),
                 ) {
                     if (shoppingItems.isEmpty()) {
@@ -528,7 +482,7 @@ fun HomeScreen(
                                 start = 16.dp,
                                 end = 16.dp,
                                 top = topBarHeight + 8.dp,
-                                bottom = bottomBarHeight + 16.dp,
+                                bottom = bottomBarHeight + 8.dp,
                             ),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
@@ -537,14 +491,13 @@ fun HomeScreen(
                                 key = { storeName -> storeName },
                             ) { storeName ->
                                 val itemsInStore = groupedItems[storeName] ?: emptyList()
-                                val matchedStore = storesList.find { it.name.equals(storeName, ignoreCase = true) }
-                                val storeColor = matchedStore?.color ?: Color(0xFF009688)
+                                val matchedStore = stores.find { it.name.equals(storeName, ignoreCase = true) }
                                 val collapseKey = "$activeListId|$storeName"
                                 val isExpanded = collapseKey !in collapsedStores
 
                                 StoreCategoryCard(
-                                    storeName = storeName,
-                                    storeColor = storeColor,
+                                    storeName = storeName.takeIf { it != StoreConfig.NO_STORE },
+                                    storeColor = matchedStore?.color,
                                     items = itemsInStore,
                                     isReadOnly = isArchived,
                                     isExpanded = isExpanded,
@@ -588,19 +541,18 @@ fun HomeScreen(
                         }
                     }
 
-                    // Hält Uhrzeit und Statussymbole lesbar, wenn die Liste darunter scrollt
+                    // Die Liste verschwindet weich unter der Leiste, damit Titel und Uhrzeit lesbar bleiben
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
                                 Brush.verticalGradient(
                                     0f to background,
-                                    0.6f to background.copy(alpha = 0.92f),
+                                    0.88f to background,
                                     1f to background.copy(alpha = 0f),
                                 ),
                             )
-                            .statusBarsPadding()
-                            .height(20.dp),
+                            .height(topBarHeight + 8.dp),
                     )
                 }
 
@@ -613,26 +565,63 @@ fun HomeScreen(
                     )
                 }
 
-                Box(
+                // Gleicher Aufbau wie die Kopfzeile von Rezepten und Einstellungen
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
                         .onSizeChanged { topBarHeight = with(density) { it.height.toDp() } }
+                        // Verdeckte Einträge hinter der Leiste sollen nicht auf Tippen reagieren
+                        .pointerInput(Unit) { detectTapGestures { leaveTitleMode() } }
                         .statusBarsPadding()
-                        .padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 8.dp)
+                        .height(48.dp),
                 ) {
+                    IconButton(
+                        onClick = {
+                            leaveTitleMode()
+                            coroutineScope.launch { drawerState.open() }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Menu,
+                            contentDescription = "Menü öffnen",
+                        )
+                    }
+                    if (titleMode == TitleMode.CONFIRM_DELETE) {
+                        DeleteConfirmation(
+                            confirmDescription = "Einkaufsliste löschen",
+                            onCancel = { titleMode = TitleMode.SHOW },
+                            onConfirm = {
+                                titleMode = TitleMode.SHOW
+                                handleDeleteList()
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        EditableListTitle(
+                            name = currentList?.name ?: "Einkaufsliste",
+                            isEditing = titleMode == TitleMode.RENAME && currentList != null,
+                            onStartEditing = { if (currentList != null) titleMode = TitleMode.RENAME },
+                            onFinishEditing = { newName ->
+                                titleMode = TitleMode.SHOW
+                                if (currentList != null && newName != null) {
+                                    handleRenameList(currentList, newName)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    // Macht beim Umbenennen und Löschen Platz, der Titel wächst in die Lücke
                     AnimatedVisibility(
                         visible = !isTitleExpanded,
-                        enter = fadeIn(tween(TITLE_ANIMATION_MILLIS)),
-                        exit = fadeOut(tween(TITLE_ANIMATION_MILLIS / 2)),
-                        modifier = Modifier.align(Alignment.CenterEnd),
+                        enter = expandHorizontally(tween(TITLE_ANIMATION_MILLIS)) +
+                            fadeIn(tween(TITLE_ANIMATION_MILLIS)),
+                        exit = shrinkHorizontally(tween(TITLE_ANIMATION_MILLIS)) +
+                            fadeOut(tween(TITLE_ANIMATION_MILLIS / 2)),
                     ) {
-                        Row(
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .liquidGlass(backdrop, cornerRadius = 26.dp)
-                                .size(width = listActionsWidth, height = 52.dp),
-                        ) {
+                        Row {
                             // Archivierte Listen lassen sich endgültig löschen, aktive archivieren
                             if (isArchived) {
                                 IconButton(onClick = { titleMode = TitleMode.CONFIRM_DELETE }) {
@@ -640,7 +629,6 @@ fun HomeScreen(
                                         imageVector = Icons.Default.Delete,
                                         contentDescription = "Einkaufsliste endgültig löschen",
                                         tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(21.dp),
                                     )
                                 }
                             } else {
@@ -648,7 +636,6 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = ArchiveIconVector,
                                         contentDescription = "Liste archivieren",
-                                        modifier = Modifier.size(21.dp),
                                     )
                                 }
                                 IconButton(onClick = { handleCreateNewActiveList() }) {
@@ -660,54 +647,6 @@ fun HomeScreen(
                             }
                         }
                     }
-
-                    // Liegt über den Aktionen und wächst beim Umbenennen über die ganze Breite
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .liquidGlass(backdrop, cornerRadius = 26.dp)
-                            .expandingWidth(
-                                isExpanded = isTitleExpanded,
-                                progress = { titleExpansion },
-                                reservedEnd = listActionsWidth + 8.dp,
-                            )
-                            .height(52.dp)
-                            .padding(start = 4.dp, end = if (isTitleExpanded) 4.dp else 0.dp),
-                    ) {
-                        IconButton(
-                            onClick = {
-                                leaveTitleMode()
-                                coroutineScope.launch { drawerState.open() }
-                            },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menü öffnen",
-                            )
-                        }
-                        if (titleMode == TitleMode.CONFIRM_DELETE) {
-                            DeleteConfirmation(
-                                confirmDescription = "Einkaufsliste löschen",
-                                onCancel = { titleMode = TitleMode.SHOW },
-                                onConfirm = {
-                                    titleMode = TitleMode.SHOW
-                                    handleDeleteList()
-                                },
-                            )
-                        } else {
-                            EditableListTitle(
-                                name = currentList?.name ?: "Einkaufsliste",
-                                isEditing = titleMode == TitleMode.RENAME && currentList != null,
-                                onStartEditing = { if (currentList != null) titleMode = TitleMode.RENAME },
-                                onFinishEditing = { newName ->
-                                    titleMode = TitleMode.SHOW
-                                    if (currentList != null && newName != null) {
-                                        handleRenameList(currentList, newName)
-                                    }
-                                },
-                            )
-                        }
-                    }
                 }
 
                 Box(
@@ -715,31 +654,40 @@ fun HomeScreen(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .onSizeChanged { bottomBarHeight = with(density) { it.height.toDp() } }
+                        .then(if (isArchived) Modifier else Modifier.inputBackground(background))
                         .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
                 ) {
                     // Eingabebereich nur anzeigen, wenn die Liste aktiv ist
                     if (currentList?.isArchived == false) {
-                        AddItemSection(
-                            newItemText = newItemText,
-                            onNewItemTextChange = { newItemText = it },
-                            selectedStore = selectedStore,
-                            onStoreChange = { selectedStore = it },
-                            onRemoveStore = { handleDeleteStore(it) },
-                            stores = storesList,
-                            onAddStore = { name, colorHex -> handleAddStore(name, colorHex) },
-                            onAddItem = { handleAddItem() },
-                            recipeSuggestions = recipes.suggestionsFor(newItemText),
-                            onAddRecipe = { handleAddRecipe(it) },
-                            modifier = Modifier
-                                .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
-                                .liquidGlass(backdrop, cornerRadius = 32.dp),
-                        )
+                        InputBox {
+                            AddItemSection(
+                                newItemText = newItemText,
+                                onNewItemTextChange = { newItemText = it },
+                                stores = stores,
+                                selectedStore = selectedStore,
+                                onStoreChange = onSelectStore,
+                                onAddItem = { handleAddItem() },
+                                recipeSuggestions = recipes.suggestionsFor(newItemText),
+                                onAddRecipe = { addToList(it.ingredients) },
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private val InputFadeHeight = 16.dp
+
+/** Lässt die Liste über dem Eingabebereich weich auslaufen und fängt Tippen auf verdeckte Einträge ab. */
+private fun Modifier.inputBackground(color: Color): Modifier = this
+    .pointerInput(Unit) { detectTapGestures {} }
+    .drawBehind {
+        val fade = InputFadeHeight.toPx()
+        drawRect(Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), endY = fade))
+    }
+    .padding(top = InputFadeHeight)
 
 @Composable
 private fun DrawerSectionTitle(text: String) {

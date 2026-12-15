@@ -1,7 +1,10 @@
 package de.niklasrueth.shoppinglist.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,9 +29,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 
-/** Rahmenloses Textfeld für den Eingabebereich. */
+/** Schlichte, runde Box für alle Eingaben, gemeinsam für Einkaufsliste und Rezepte. */
 @Composable
-internal fun GlassTextField(
+internal fun InputBox(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = colors.surface,
+        contentColor = colors.onSurface,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
+        content = content,
+    )
+}
+
+/** Rahmenloses Textfeld für die [InputBox]. */
+@Composable
+internal fun InputTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
@@ -65,7 +87,7 @@ internal fun GlassTextField(
 
 /** Runde Hauptaktion des Eingabebereichs. */
 @Composable
-internal fun GlassActionButton(
+internal fun InputActionButton(
     icon: ImageVector,
     contentDescription: String,
     enabled: Boolean,
@@ -104,7 +126,7 @@ internal fun ConfirmActions(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    GlassActionButton(
+    InputActionButton(
         icon = Icons.Default.Check,
         contentDescription = confirmDescription,
         enabled = isConfirmEnabled,

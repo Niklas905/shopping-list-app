@@ -36,15 +36,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.model.ShoppingItem
-import de.niklasrueth.shoppinglist.model.openQuantity
+import de.niklasrueth.shoppinglist.model.checkedQuantity
 import de.niklasrueth.shoppinglist.model.totalQuantity
 
 @Composable
 fun StoreCategoryCard(
-    storeName: String,
+    storeName: String?,
     modifier: Modifier = Modifier,
-    storeColor: Color = Color(0xFF009688),
+    storeColor: Color? = null,
     items: List<ShoppingItem>,
     isReadOnly: Boolean,
     isExpanded: Boolean,
@@ -56,7 +57,7 @@ fun StoreCategoryCard(
         StoreCategoryHeader(
             storeName = storeName,
             storeColor = storeColor,
-            openQuantity = items.openQuantity(),
+            checkedQuantity = items.checkedQuantity(),
             totalQuantity = items.totalQuantity(),
             isExpanded = isExpanded,
             onClick = onToggleExpanded,
@@ -97,9 +98,9 @@ fun StoreCategoryCard(
 
 @Composable
 private fun StoreCategoryHeader(
-    storeName: String,
-    storeColor: Color,
-    openQuantity: Int,
+    storeName: String?,
+    storeColor: Color?,
+    checkedQuantity: Int,
     totalQuantity: Int,
     isExpanded: Boolean,
     onClick: () -> Unit,
@@ -120,23 +121,34 @@ private fun StoreCategoryHeader(
             .heightIn(min = 48.dp)
             .padding(start = 16.dp, end = 12.dp),
     ) {
-        StoreColorDot(color = storeColor)
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = storeName,
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        if (storeColor != null) {
+            StoreColorDot(color = storeColor)
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+        if (storeName != null) {
+            Text(
+                text = storeName,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            // Bleibt sichtbar leer, nur Vorleseprogramme nennen die Gruppe
+            Spacer(
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = StoreConfig.NO_STORE_LABEL },
+            )
+        }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = "$openQuantity / $totalQuantity",
+            text = "$checkedQuantity / $totalQuantity",
             style = MaterialTheme.typography.labelLarge,
             color = colors.onSurfaceVariant,
             modifier = Modifier.semantics {
-                contentDescription = "$openQuantity offen, $totalQuantity gesamt"
+                contentDescription = "$checkedQuantity erledigt, $totalQuantity gesamt"
             },
         )
         Spacer(modifier = Modifier.width(6.dp))

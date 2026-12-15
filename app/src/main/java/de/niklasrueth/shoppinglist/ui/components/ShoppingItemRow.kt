@@ -88,7 +88,7 @@ fun ShoppingItemRow(
 }
 
 @Composable
-private fun CheckMark(isChecked: Boolean) {
+internal fun CheckMark(isChecked: Boolean) {
     val colors = MaterialTheme.colorScheme
     val fill = if (isChecked) {
         Modifier.background(colors.surfaceContainerHighest, CircleShape)

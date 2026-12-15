@@ -58,6 +58,10 @@ class ShoppingRepository(context: Context) {
         dbHelper.insertStore(store)
     }
 
+    suspend fun updateStore(oldName: String, store: Store) {
+        dbHelper.updateStore(oldName, store)
+    }
+
     suspend fun deleteStore(storeName: String) {
         dbHelper.deleteStore(storeName)
     }

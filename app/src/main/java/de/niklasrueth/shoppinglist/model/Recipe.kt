@@ -29,21 +29,21 @@ fun List<Recipe>.suggestionsFor(query: String): List<Recipe> {
         .take(MAX_SUGGESTIONS)
 }
 
-/** Was sich an der Einkaufsliste ändert, wenn ein Rezept hinzugefügt wird. */
-data class RecipeMerge(
+/** Was sich an der Einkaufsliste ändert, wenn Einträge dazukommen. */
+data class ItemMerge(
     val updated: List<ShoppingItem>,
     val added: List<ShoppingItem>,
 )
 
 /**
- * Legt die Zutaten in die Einkaufsliste. Steht eine Zutat dort beim selben Geschäft schon offen,
- * wird nur ihre Menge erhöht, statt sie doppelt aufzuführen.
+ * Fügt Einträge zur Einkaufsliste hinzu. Steht einer dort beim selben Geschäft schon offen,
+ * wird nur seine Menge erhöht, statt ihn doppelt aufzuführen.
  */
-fun List<ShoppingItem>.mergeRecipe(recipe: Recipe, listId: String, store: String): RecipeMerge {
+fun List<ShoppingItem>.mergeItems(newItems: List<RecipeIngredient>, listId: String, store: String): ItemMerge {
     val updated = linkedMapOf<String, ShoppingItem>()
     val added = mutableListOf<ShoppingItem>()
 
-    recipe.ingredients.forEach { ingredient ->
+    newItems.forEach { ingredient ->
         val addedIndex = added.indexOfFirst { it.name.equals(ingredient.name, ignoreCase = true) }
         val existing = find {
             !it.isChecked &&
@@ -66,5 +66,5 @@ fun List<ShoppingItem>.mergeRecipe(recipe: Recipe, listId: String, store: String
             )
         }
     }
-    return RecipeMerge(updated = updated.values.toList(), added = added)
+    return ItemMerge(updated = updated.values.toList(), added = added)
 }

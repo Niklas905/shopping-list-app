@@ -2,7 +2,7 @@ package de.niklasrueth.shoppinglist
 
 import de.niklasrueth.shoppinglist.model.ShoppingItem
 import de.niklasrueth.shoppinglist.model.groupByStoreOpenFirst
-import de.niklasrueth.shoppinglist.model.openQuantity
+import de.niklasrueth.shoppinglist.model.checkedQuantity
 import de.niklasrueth.shoppinglist.model.totalQuantity
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -43,7 +43,7 @@ class ShoppingItemSortingTest {
             ShoppingItem(name = "Brot", quantity = 2, isChecked = true),
         )
 
-        assertEquals(4, items.openQuantity())
+        assertEquals(2, items.checkedQuantity())
         assertEquals(6, items.totalQuantity())
     }
 }

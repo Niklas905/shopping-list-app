@@ -3,7 +3,7 @@ package de.niklasrueth.shoppinglist
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
 import de.niklasrueth.shoppinglist.model.ShoppingItem
-import de.niklasrueth.shoppinglist.model.mergeRecipe
+import de.niklasrueth.shoppinglist.model.mergeItems
 import de.niklasrueth.shoppinglist.model.suggestionsFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,7 +30,7 @@ class RecipeTest {
 
     @Test
     fun ingredientsAreAddedWithTheirQuantity() {
-        val merge = emptyList<ShoppingItem>().mergeRecipe(recipe("R", "Mehl" to 1, "Eier" to 3), "liste", "Rewe")
+        val merge = emptyList<ShoppingItem>().mergeItems(recipe("R", "Mehl" to 1, "Eier" to 3).ingredients, "liste", "Rewe")
 
         assertTrue(merge.updated.isEmpty())
         assertEquals(listOf("Mehl" to 1, "Eier" to 3), merge.added.map { it.name to it.quantity })
@@ -44,7 +44,7 @@ class RecipeTest {
             ShoppingItem(name = "Milch", store = "Aldi"),
             ShoppingItem(name = "Mehl", store = "Rewe", isChecked = true),
         )
-        val merge = items.mergeRecipe(recipe("R", "Eier" to 3, "Milch" to 1, "Mehl" to 1), "liste", "Rewe")
+        val merge = items.mergeItems(recipe("R", "Eier" to 3, "Milch" to 1, "Mehl" to 1).ingredients, "liste", "Rewe")
 
         assertEquals(listOf(items[0].copy(quantity = 5)), merge.updated)
         assertEquals(listOf("Milch", "Mehl"), merge.added.map { it.name })
@@ -52,7 +52,7 @@ class RecipeTest {
 
     @Test
     fun repeatedIngredientsAreCombined() {
-        val merge = emptyList<ShoppingItem>().mergeRecipe(recipe("R", "Butter" to 1, "butter" to 2), "liste", "Rewe")
+        val merge = emptyList<ShoppingItem>().mergeItems(recipe("R", "Butter" to 1, "butter" to 2).ingredients, "liste", "Rewe")
 
         assertEquals(listOf("Butter" to 3), merge.added.map { it.name to it.quantity })
     }

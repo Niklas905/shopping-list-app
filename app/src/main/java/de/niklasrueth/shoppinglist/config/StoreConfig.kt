@@ -3,12 +3,26 @@ package de.niklasrueth.shoppinglist.config
 import de.niklasrueth.shoppinglist.model.Store
 
 object StoreConfig {
-    const val DEFAULT_STORE = "Rewe"
+    /** Interner Wert für Einträge, die zu keinem Geschäft gehören. */
+    const val NO_STORE = "nobusiness"
+    const val NO_STORE_LABEL = "Ohne Geschäft"
 
+    /** Nur noch für die Umstellung sehr alter Datenbanken. Neue Installationen starten ohne Geschäfte. */
     val INITIAL_STORES = listOf(
         Store("Rewe", "#E30613"),
         Store("Netto", "#F57F17"),
         Store("Aldi", "#1976D2"),
+    )
+
+    /** Vorschläge beim ersten Start. */
+    val SUGGESTED_STORES = listOf(
+        Store("Rewe", "#E30613"),
+        Store("Edeka", "#FBC02D"),
+        Store("Aldi", "#1976D2"),
+        Store("Lidl", "#1565C0"),
+        Store("Netto", "#F57F17"),
+        Store("Kaufland", "#C62828"),
+        Store("dm", "#8E24AA"),
     )
 
     val PRESET_COLORS = listOf(

@@ -12,7 +12,7 @@ fun List<ShoppingItem>.groupByStoreOpenFirst(): Map<String, List<ShoppingItem>> 
         .sortedBy { (_, items) -> items.all { it.isChecked } }
         .toMap()
 
-/** Summe der Mengen: 1 Milch und 3 Eier ergeben 4. */
-fun List<ShoppingItem>.openQuantity(): Int = filter { !it.isChecked }.sumOf { it.quantity }
+/** Menge der abgehakten Einträge: 1 Milch und 3 Eier ergeben 4. */
+fun List<ShoppingItem>.checkedQuantity(): Int = filter { it.isChecked }.sumOf { it.quantity }
 
 fun List<ShoppingItem>.totalQuantity(): Int = sumOf { it.quantity }

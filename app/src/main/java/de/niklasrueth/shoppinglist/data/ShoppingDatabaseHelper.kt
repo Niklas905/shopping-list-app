@@ -72,7 +72,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COLUMN_ITEM_LIST_ID TEXT NOT NULL,
                 $COLUMN_NAME TEXT NOT NULL,
                 $COLUMN_QUANTITY INTEGER NOT NULL DEFAULT 1,
-                $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.DEFAULT_STORE}',
+                $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.NO_STORE}',
                 $COLUMN_IS_CHECKED INTEGER NOT NULL
             )
         """.trimIndent()
@@ -85,15 +85,6 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             )
         """.trimIndent()
         db.execSQL(createStoresTable)
-
-        // Standard-Geschäfte mit ihren Markenfarben initial einfügen
-        StoreConfig.INITIAL_STORES.forEach { store ->
-            val values = ContentValues().apply {
-                put(COLUMN_STORE_NAME, store.name)
-                put(COLUMN_STORE_COLOR, store.colorHex)
-            }
-            db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_IGNORE)
-        }
 
         // Erste aktive Liste anlegen
         val defaultList = ShoppingList()
@@ -132,7 +123,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
-            db.execSQL("ALTER TABLE $TABLE_ITEMS ADD COLUMN $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.DEFAULT_STORE}'")
+            db.execSQL("ALTER TABLE $TABLE_ITEMS ADD COLUMN $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.NO_STORE}'")
         }
         if (oldVersion < 3) {
             val createStoresTable = """
@@ -374,7 +365,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             null,
             null,
             null,
-            null,
+            "rowid",
         )
 
         cursor.use { c ->
@@ -387,11 +378,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             }
         }
 
-        if (storeList.isEmpty()) {
-            StoreConfig.INITIAL_STORES
-        } else {
-            storeList
-        }
+        storeList
     }
 
     suspend fun insertStore(store: Store) = withContext(Dispatchers.IO) {
@@ -403,13 +390,29 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
         db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** Ändert Name und Farbe. Die Einträge des Geschäfts ziehen in allen Listen mit um. */
+    suspend fun updateStore(oldName: String, store: Store) = withContext(Dispatchers.IO) {
+        writableDatabase.transaction {
+            val storeValues = ContentValues().apply {
+                put(COLUMN_STORE_NAME, store.name)
+                put(COLUMN_STORE_COLOR, store.colorHex)
+            }
+            update(TABLE_STORES, storeValues, "$COLUMN_STORE_NAME = ?", arrayOf(oldName))
+            moveItems(this, from = oldName, to = store.name)
+        }
+    }
+
+    /** Löscht das Geschäft. Seine Einträge bleiben ohne Geschäft erhalten. */
     suspend fun deleteStore(storeName: String) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        db.delete(
-            TABLE_STORES,
-            "$COLUMN_STORE_NAME = ?",
-            arrayOf(storeName),
-        )
+        writableDatabase.transaction {
+            delete(TABLE_STORES, "$COLUMN_STORE_NAME = ?", arrayOf(storeName))
+            moveItems(this, from = storeName, to = StoreConfig.NO_STORE)
+        }
+    }
+
+    private fun moveItems(db: SQLiteDatabase, from: String, to: String) {
+        val values = ContentValues().apply { put(COLUMN_STORE, to) }
+        db.update(TABLE_ITEMS, values, "$COLUMN_STORE = ?", arrayOf(from))
     }
 
     suspend fun getAllRecipes(): List<Recipe> = withContext(Dispatchers.IO) {
