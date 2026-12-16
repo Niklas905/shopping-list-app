@@ -35,6 +35,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+internal val InputBoxTopPadding = 4.dp
+
 /** Schlichte, runde Box für alle Eingaben, gemeinsam für Einkaufsliste und Rezepte. */
 @Composable
 internal fun InputBox(
@@ -48,7 +50,7 @@ internal fun InputBox(
         contentColor = colors.onSurface,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
+            .padding(start = 12.dp, end = 12.dp, top = InputBoxTopPadding, bottom = 8.dp),
         content = content,
     )
 }

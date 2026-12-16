@@ -88,9 +88,11 @@ import de.niklasrueth.shoppinglist.ui.components.DeleteButton
 import de.niklasrueth.shoppinglist.ui.components.DeleteConfirmation
 import de.niklasrueth.shoppinglist.ui.components.EditableListTitle
 import de.niklasrueth.shoppinglist.ui.components.InputBox
+import de.niklasrueth.shoppinglist.ui.components.InputBoxTopPadding
 import de.niklasrueth.shoppinglist.ui.components.RecipeIcon
-import de.niklasrueth.shoppinglist.ui.components.SeasonalBackground
 import de.niklasrueth.shoppinglist.ui.components.StoreCategoryCard
+import de.niklasrueth.shoppinglist.ui.seasons.PrideMenuIcon
+import de.niklasrueth.shoppinglist.ui.seasons.SeasonalBackground
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
 import kotlinx.coroutines.launch
 
@@ -149,7 +151,7 @@ fun HomeScreen(
     stores: List<Store> = emptyList(),
     selectedStore: Store? = null,
     onSelectStore: (Store?) -> Unit = {},
-    season: Season? = null,
+    seasons: List<Season> = emptyList(),
     isCovered: Boolean = false,
     onOpenRecipes: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
@@ -186,7 +188,11 @@ fun HomeScreen(
         drawerState = drawerState,
         gesturesEnabled = titleMode == TitleMode.SHOW,
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
+            // Mit drawerState schließt Zurück erst das Menü, statt die App zu verlassen
+            ModalDrawerSheet(
+                drawerState = drawerState,
+                drawerContainerColor = MaterialTheme.colorScheme.surface,
+            ) {
                 Text(
                     text = "Einkaufslisten",
                     style = MaterialTheme.typography.titleLarge,
@@ -268,7 +274,17 @@ fun HomeScreen(
                     .background(background),
             ) {
                 // Liegt hinter allem, auch hinter Titel und Eingabe
-                if (season != null) SeasonalBackground(season = season, isMoving = !isCovered)
+                if (seasons.isNotEmpty()) {
+                    SeasonalBackground(
+                        seasons = seasons,
+                        isMoving = !isCovered,
+                        isGroundFree = shoppingItems.isEmpty() || !listState.canScrollForward,
+                        // Bis an die Oberkante der Eingabebox, bei archivierten Listen bis an die Navigationsleiste
+                        groundHeight = {
+                            if (isArchived) bottomBarHeight else bottomBarHeight - InputFadeHeight - InputBoxTopPadding
+                        },
+                    )
+                }
 
                 if (shoppingItems.isEmpty()) {
                     Text(
@@ -369,10 +385,14 @@ fun HomeScreen(
                             coroutineScope.launch { drawerState.open() }
                         },
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Menü öffnen",
-                        )
+                        if (Season.PRIDE in seasons) {
+                            PrideMenuIcon(contentDescription = "Menü öffnen", isMoving = !isCovered)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = "Menü öffnen",
+                            )
+                        }
                     }
                     if (titleMode == TitleMode.CONFIRM_DELETE) {
                         DeleteConfirmation(

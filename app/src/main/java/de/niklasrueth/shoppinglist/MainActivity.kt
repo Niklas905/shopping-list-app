@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
                         stores = storesState.stores,
                         selectedStore = storesState.selected,
                         onSelectStore = { storesState.select(it) },
-                        season = seasonalDesigns.seasonOn(today),
+                        seasons = seasonalDesigns.seasonsOn(today),
                         isCovered = showRecipes || showSettings || storeSetup != StoreSetup.DONE,
                         onOpenRecipes = { showRecipes = true },
                         onOpenSettings = { showSettings = true },
