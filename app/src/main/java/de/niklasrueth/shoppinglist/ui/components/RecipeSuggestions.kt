@@ -20,8 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.Recipe
 
 /** Messer und Gabel, das Zeichen für Zutatenlisten. */
@@ -39,11 +42,13 @@ internal val RecipeIcon: ImageVector = ImageVector.Builder(
     fill = SolidColor(Color.Black),
 ).build()
 
-internal fun ingredientCountText(count: Int): String = when (count) {
-    0 -> "Keine Zutaten"
-    1 -> "1 Zutat"
-    else -> "$count Zutaten"
-}
+@Composable
+internal fun ingredientCountText(count: Int): String =
+    if (count == 0) {
+        stringResource(R.string.ingredients_none)
+    } else {
+        pluralStringResource(R.plurals.ingredient_count, count, count)
+    }
 
 /** Passende Zutatenlisten zum eingetippten Text. Antippen legt alle Zutaten in die Einkaufsliste. */
 @Composable
@@ -59,13 +64,13 @@ internal fun RecipeSuggestions(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "Zutaten hinzufügen") { onSelect(recipe) }
+                    .clickable(onClickLabel = stringResource(R.string.ingredients_add)) { onSelect(recipe) }
                     .heightIn(min = 50.dp)
                     .padding(horizontal = 24.dp),
             ) {
                 Icon(
                     imageVector = RecipeIcon,
-                    contentDescription = "Zutatenliste",
+                    contentDescription = stringResource(R.string.ingredient_list),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )

@@ -14,8 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 
 private val MinusIcon: ImageVector = ImageVector.Builder(
     name = "Minus",
@@ -44,7 +46,7 @@ internal fun QuantityStepper(
     IconButton(onClick = { onQuantityChange(quantity - 1) }) {
         Icon(
             imageVector = MinusIcon,
-            contentDescription = "Verringern",
+            contentDescription = stringResource(R.string.decrease),
             tint = colors.outline,
             modifier = Modifier.size(18.dp),
         )
@@ -59,7 +61,7 @@ internal fun QuantityStepper(
     IconButton(onClick = { onQuantityChange(quantity + 1) }) {
         Icon(
             imageVector = Icons.Default.Add,
-            contentDescription = "Erhöhen",
+            contentDescription = stringResource(R.string.increase),
             tint = colors.outline,
             modifier = Modifier.size(18.dp),
         )

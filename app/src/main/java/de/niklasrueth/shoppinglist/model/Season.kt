@@ -1,46 +1,48 @@
 package de.niklasrueth.shoppinglist.model
 
+import androidx.annotation.StringRes
+import de.niklasrueth.shoppinglist.R
 import java.time.LocalDate
 
 /** Jahreszeitliche Gestaltung der Einkaufsliste, in der Reihenfolge des Jahres. Überschneiden sich Saisons, gelten beide. */
 enum class Season(
-    val label: String,
-    val description: String,
+    @param:StringRes val label: Int,
+    @param:StringRes val description: Int,
     private val daysIn: (year: Int) -> ClosedRange<LocalDate>,
 ) {
     NEW_YEAR(
-        label = "Neujahr",
-        description = "Feuerwerk, 1. Januar",
+        label = R.string.season_new_year,
+        description = R.string.season_new_year_description,
         daysIn = { LocalDate.of(it, 1, 1)..LocalDate.of(it, 1, 1) },
     ),
     SPRING(
-        label = "Frühlingsbeginn",
-        description = "Blühende Blumen, 20. bis 31. März",
+        label = R.string.season_spring,
+        description = R.string.season_spring_description,
         daysIn = { LocalDate.of(it, 3, 20)..LocalDate.of(it, 3, 31) },
     ),
     EASTER(
-        label = "Ostern",
-        description = "Ostereier, Karfreitag bis Ostermontag",
+        label = R.string.season_easter,
+        description = R.string.season_easter_description,
         daysIn = { easterSunday(it).let { sunday -> sunday.minusDays(2)..sunday.plusDays(1) } },
     ),
     PRIDE(
-        label = "Pride Month",
-        description = "Bunte Herzen, 1. bis 30. Juni",
+        label = R.string.season_pride,
+        description = R.string.season_pride_description,
         daysIn = { LocalDate.of(it, 6, 1)..LocalDate.of(it, 6, 30) },
     ),
     HALLOWEEN(
-        label = "Halloween",
-        description = "Kürbisse, 25. bis 31. Oktober",
+        label = R.string.season_halloween,
+        description = R.string.season_halloween_description,
         daysIn = { LocalDate.of(it, 10, 25)..LocalDate.of(it, 10, 31) },
     ),
     WINTER(
-        label = "Winter",
-        description = "Schneefall, 1. bis 31. Dezember",
+        label = R.string.season_winter,
+        description = R.string.season_winter_description,
         daysIn = { LocalDate.of(it, 12, 1)..LocalDate.of(it, 12, 31) },
     ),
     CHRISTMAS(
-        label = "Weihnachten",
-        description = "Schlitten, 24. und 25. Dezember",
+        label = R.string.season_christmas,
+        description = R.string.season_christmas_description,
         daysIn = { LocalDate.of(it, 12, 24)..LocalDate.of(it, 12, 25) },
     ),
     ;

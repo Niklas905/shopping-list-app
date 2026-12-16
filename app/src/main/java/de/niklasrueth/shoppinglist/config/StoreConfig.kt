@@ -5,7 +5,6 @@ import de.niklasrueth.shoppinglist.model.Store
 object StoreConfig {
     /** Interner Wert für Einträge, die zu keinem Geschäft gehören. */
     const val NO_STORE = "nobusiness"
-    const val NO_STORE_LABEL = "Ohne Geschäft"
 
     /** Nur noch für die Umstellung sehr alter Datenbanken. Neue Installationen starten ohne Geschäfte. */
     val INITIAL_STORES = listOf(

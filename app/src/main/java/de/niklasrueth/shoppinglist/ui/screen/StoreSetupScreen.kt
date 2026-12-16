@@ -14,9 +14,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.model.Store
 import de.niklasrueth.shoppinglist.ui.components.CheckMark
@@ -41,12 +44,12 @@ fun StoreSetupScreen(onFinish: (List<Store>) -> Unit) {
         ListPage(
             header = {
                 Text(
-                    text = "Wo kaufst du ein?",
+                    text = stringResource(R.string.setup_title),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 16.dp),
                 )
             },
-            intro = "Wähle deine Geschäfte aus oder starte ohne. In den Einstellungen kannst du sie jederzeit ändern.",
+            intro = stringResource(R.string.setup_intro),
             itemCount = choices.size,
             addedCount = ownStores.size,
             input = {
@@ -68,10 +71,10 @@ fun StoreSetupScreen(onFinish: (List<Store>) -> Unit) {
                         .heightIn(min = 52.dp),
                 ) {
                     Text(
-                        text = when (selectedStores.size) {
-                            0 -> "Ohne Geschäfte starten"
-                            1 -> "Mit 1 Geschäft starten"
-                            else -> "Mit ${selectedStores.size} Geschäften starten"
+                        text = if (selectedStores.isEmpty()) {
+                            stringResource(R.string.setup_start_without)
+                        } else {
+                            pluralStringResource(R.plurals.setup_start_with, selectedStores.size, selectedStores.size)
                         },
                     )
                 }

@@ -25,9 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 
 /**
  * Gemeinsamer Aufbau der Unterseiten: Kopfzeile, scrollende Karte und, falls nötig, Eingabe unten.
@@ -141,7 +143,7 @@ internal fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = "Zurück",
+            contentDescription = stringResource(R.string.back),
         )
     }
 }

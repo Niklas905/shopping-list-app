@@ -33,10 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
 import de.niklasrueth.shoppinglist.ui.components.AddButton
@@ -125,10 +127,10 @@ private fun RecipeOverview(
     BackHandler(onBack = onBack)
 
     RecipePage(
-        header = { PageTitle(text = "Zutatenlisten", onBack = onBack) },
+        header = { PageTitle(text = stringResource(R.string.ingredient_lists), onBack = onBack) },
         itemCount = recipes.size,
-        emptyText = "Noch keine Zutatenlisten.",
-        inputPlaceholder = "Neue Zutatenliste",
+        emptyText = stringResource(R.string.ingredient_lists_empty),
+        inputPlaceholder = stringResource(R.string.ingredient_list_new),
         onSubmit = onCreate,
     ) {
         recipes.forEachIndexed { index, recipe ->
@@ -137,7 +139,7 @@ private fun RecipeOverview(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "Zutatenliste öffnen") { onOpen(recipe) }
+                    .clickable(onClickLabel = stringResource(R.string.ingredient_list_open)) { onOpen(recipe) }
                     .heightIn(min = 54.dp)
                     .padding(horizontal = 16.dp),
             ) {
@@ -186,7 +188,7 @@ private fun RecipeEditor(
             )
             if (isConfirmingDelete) {
                 DeleteConfirmation(
-                    confirmDescription = "Zutatenliste löschen",
+                    confirmDescription = stringResource(R.string.ingredient_list_delete),
                     onCancel = { isConfirmingDelete = false },
                     onConfirm = onDelete,
                 )
@@ -200,11 +202,11 @@ private fun RecipeEditor(
                         if (newName != null && newName != recipe.name) onSave(recipe.copy(name = newName))
                     },
                     modifier = Modifier.weight(1f),
-                    fieldDescription = "Name der Zutatenliste",
+                    fieldDescription = stringResource(R.string.ingredient_list_name),
                 )
                 if (!isRenaming) {
                     DeleteButton(
-                        contentDescription = "Zutatenliste löschen",
+                        contentDescription = stringResource(R.string.ingredient_list_delete),
                         onClick = {
                             focusManager.clearFocus()
                             isConfirmingDelete = true
@@ -214,8 +216,8 @@ private fun RecipeEditor(
             }
         },
         itemCount = recipe.ingredients.size,
-        emptyText = "Noch keine Zutaten.",
-        inputPlaceholder = "Neue Zutat",
+        emptyText = stringResource(R.string.ingredients_empty),
+        inputPlaceholder = stringResource(R.string.ingredient_new),
         focusInput = focusIngredientField,
         onSubmit = { name ->
             onSave(recipe.copy(ingredients = recipe.ingredients + RecipeIngredient(name = name)))

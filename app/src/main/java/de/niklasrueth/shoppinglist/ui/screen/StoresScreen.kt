@@ -18,8 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.model.Store
 import de.niklasrueth.shoppinglist.ui.components.DeleteButton
@@ -63,9 +65,9 @@ fun StoresScreen(
 
     PageSurface {
         ListPage(
-            header = { PageTitle(text = "Geschäfte", onBack = onBack) },
+            header = { PageTitle(text = stringResource(R.string.stores), onBack = onBack) },
             itemCount = stores.size,
-            emptyText = "Noch keine Geschäfte.\nDie Einkaufsliste funktioniert auch ohne.",
+            emptyText = stringResource(R.string.stores_empty),
             addedCount = addedCount,
             input = {
                 // Beim Bearbeiten ausgeblendet, sonst stünden zwei Farbreihen übereinander
@@ -101,10 +103,10 @@ fun StoresScreen(
                         when (mode) {
                             RowMode.SHOW -> StoreRow(
                                 store = store,
-                                modifier = Modifier.clickable(onClickLabel = "Bearbeiten") { setMode(store, RowMode.EDIT) },
+                                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.edit)) { setMode(store, RowMode.EDIT) },
                             ) {
                                 DeleteButton(
-                                    contentDescription = "${store.name} löschen",
+                                    contentDescription = stringResource(R.string.delete_named, store.name),
                                     onClick = { setMode(store, RowMode.CONFIRM_DELETE) },
                                 )
                             }

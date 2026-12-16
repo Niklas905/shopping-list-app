@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 
 /**
  * Name einer Einkaufsliste oder Zutatenliste, der sich durch Antippen direkt an Ort und Stelle bearbeiten lässt.
@@ -44,7 +46,7 @@ fun EditableListTitle(
     onStartEditing: () -> Unit,
     onFinishEditing: (String?) -> Unit,
     modifier: Modifier = Modifier,
-    fieldDescription: String = "Name der Einkaufsliste",
+    fieldDescription: String = stringResource(R.string.list_name),
 ) {
     if (isEditing) {
         ListTitleField(
@@ -58,7 +60,7 @@ fun EditableListTitle(
             contentAlignment = Alignment.CenterStart,
             modifier = modifier
                 .fillMaxHeight()
-                .clickable(onClickLabel = "Umbenennen", onClick = onStartEditing)
+                .clickable(onClickLabel = stringResource(R.string.rename), onClick = onStartEditing)
                 .padding(start = 4.dp, end = 20.dp),
         ) {
             Text(
@@ -116,8 +118,8 @@ private fun ListTitleField(
                 .semantics { contentDescription = fieldDescription },
         )
         ConfirmActions(
-            cancelDescription = "Umbenennen abbrechen",
-            confirmDescription = "Namen speichern",
+            cancelDescription = stringResource(R.string.rename_cancel),
+            confirmDescription = stringResource(R.string.rename_save),
             onCancel = { finish(null) },
             onConfirm = { finish(value.text) },
             isConfirmEnabled = value.text.isNotBlank(),

@@ -1,6 +1,7 @@
 package de.niklasrueth.shoppinglist
 
 import android.app.UiModeManager
+import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -25,8 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.lifecycleScope
+import de.niklasrueth.shoppinglist.data.LanguageRepository
 import de.niklasrueth.shoppinglist.data.SettingsRepository
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
 import de.niklasrueth.shoppinglist.model.SeasonalDesigns
@@ -39,6 +42,7 @@ import de.niklasrueth.shoppinglist.ui.components.PageSurface
 import de.niklasrueth.shoppinglist.ui.rememberDateFormatter
 import de.niklasrueth.shoppinglist.ui.screen.DateStyleScreen
 import de.niklasrueth.shoppinglist.ui.screen.HomeScreen
+import de.niklasrueth.shoppinglist.ui.screen.LanguageScreen
 import de.niklasrueth.shoppinglist.ui.screen.RecipesScreen
 import de.niklasrueth.shoppinglist.ui.screen.SeasonsScreen
 import de.niklasrueth.shoppinglist.ui.screen.SettingsScreen
@@ -51,10 +55,16 @@ import java.time.LocalDate
 private enum class StoreSetup { CHECKING, ASKING, DONE }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        LanguageRepository(newBase).overrideConfiguration()?.let { applyOverrideConfiguration(it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settings = SettingsRepository(this)
+        val languages = LanguageRepository(this)
         // Eine Datenbankverbindung und eine Reihenfolge für alle Änderungen
         val repository = ShoppingRepository(this)
         val queue = WriteQueue(lifecycleScope)
@@ -71,6 +81,7 @@ class MainActivity : ComponentActivity() {
             var showRecipes by rememberSaveable { mutableStateOf(false) }
             var showStores by rememberSaveable { mutableStateOf(false) }
             var showSeasons by rememberSaveable { mutableStateOf(false) }
+            var showLanguages by rememberSaveable { mutableStateOf(false) }
             var showDateStyles by rememberSaveable { mutableStateOf(false) }
             var storeSetup by remember {
                 mutableStateOf(if (settings.isStoreSetupDone) StoreSetup.DONE else StoreSetup.CHECKING)
@@ -81,6 +92,9 @@ class MainActivity : ComponentActivity() {
                 settings.seasonalDesigns = designs
             }
 
+            // Die Sprache kann sich auch in den Android-Einstellungen ändern
+            val configuration = LocalConfiguration.current
+            val language = remember(configuration) { languages.language }
             val dateFormatter = rememberDateFormatter(dateStyle)
             val isDark = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -140,8 +154,10 @@ class MainActivity : ComponentActivity() {
                             seasonalDesigns = seasonalDesigns,
                             onSeasonalDesignsChange = { updateSeasonalDesigns(it) },
                             storeCount = storesState.stores.size,
+                            language = language,
                             dateExample = today.format(dateFormatter),
                             onOpenStores = { showStores = true },
+                            onOpenLanguages = { showLanguages = true },
                             onOpenDateStyles = { showDateStyles = true },
                             onOpenSeasons = { showSeasons = true },
                             onBack = { showSettings = false },
@@ -154,6 +170,13 @@ class MainActivity : ComponentActivity() {
                             onUpdate = { old, new -> storesState.update(old, new) },
                             onDelete = { storesState.delete(it) },
                             onBack = { showStores = false },
+                        )
+                    }
+                    SlideInPage(visible = showLanguages) {
+                        LanguageScreen(
+                            selected = language,
+                            onSelect = { languages.setLanguage(it, this@MainActivity) },
+                            onBack = { showLanguages = false },
                         )
                     }
                     SlideInPage(visible = showDateStyles) {

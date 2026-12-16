@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Einkaufsliste</string>
+
+    <!-- Common -->
+    <string name="back">Zurück</string>
+    <string name="add">Hinzufügen</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="increase">Erhöhen</string>
+    <string name="decrease">Verringern</string>
+    <string name="expand">Aufklappen</string>
+    <string name="collapse">Zuklappen</string>
+    <string name="expanded">Aufgeklappt</string>
+    <string name="collapsed">Zugeklappt</string>
+    <string name="rename">Umbenennen</string>
+    <string name="rename_cancel">Umbenennen abbrechen</string>
+    <string name="rename_save">Namen speichern</string>
+    <string name="delete_question">Endgültig löschen?</string>
+    <string name="delete_cancel">Löschen abbrechen</string>
+    <string name="delete_named">%1$s löschen</string>
+    <string name="delete_named_question">%1$s löschen?</string>
+
+    <!-- Shopping lists -->
+    <string name="shopping_list">Einkaufsliste</string>
+    <string name="shopping_lists">Einkaufslisten</string>
+    <string name="lists_active">Aktiv</string>
+    <string name="lists_active_empty">Keine aktiven Listen</string>
+    <string name="lists_archived">Archiv</string>
+    <string name="lists_archived_empty">Keine archivierten Listen</string>
+    <string name="list_empty">Noch nichts auf der Liste.</string>
+    <string name="list_archived_no_items">Diese archivierte Einkaufsliste enthält keine Einträge.</string>
+    <string name="list_name">Name der Einkaufsliste</string>
+    <string name="list_create">Weitere aktive Einkaufsliste erstellen</string>
+    <string name="list_archive">Liste archivieren</string>
+    <string name="list_delete">Einkaufsliste löschen</string>
+    <string name="list_delete_permanently">Einkaufsliste endgültig löschen</string>
+    <string name="menu_open">Menü öffnen</string>
+    <string name="item_new">Neuer Eintrag</string>
+    <string name="items_progress">%1$d erledigt, %2$d gesamt</string>
+
+    <!-- Ingredient lists -->
+    <string name="ingredient_list">Zutatenliste</string>
+    <string name="ingredient_lists">Zutatenlisten</string>
+    <string name="ingredient_lists_empty">Noch keine Zutatenlisten.</string>
+    <string name="ingredient_list_new">Neue Zutatenliste</string>
+    <string name="ingredient_list_open">Zutatenliste öffnen</string>
+    <string name="ingredient_list_name">Name der Zutatenliste</string>
+    <string name="ingredient_list_delete">Zutatenliste löschen</string>
+    <string name="ingredients_empty">Noch keine Zutaten.</string>
+    <string name="ingredients_none">Keine Zutaten</string>
+    <string name="ingredients_add">Zutaten hinzufügen</string>
+    <string name="ingredient_new">Neue Zutat</string>
+    <plurals name="ingredient_count">
+        <item quantity="one">%d Zutat</item>
+        <item quantity="other">%d Zutaten</item>
+    </plurals>
+
+    <!-- Stores -->
+    <string name="stores">Geschäfte</string>
+    <string name="stores_count_none">Keine</string>
+    <string name="stores_empty">Noch keine Geschäfte.\nDie Einkaufsliste funktioniert auch ohne.</string>
+    <string name="store_none">Ohne Geschäft</string>
+    <string name="store_new">Neues Geschäft</string>
+    <string name="store_name">Name des Geschäfts</string>
+    <string name="store_add">Geschäft hinzufügen</string>
+    <string name="store_save">Geschäft speichern</string>
+    <string name="store_delete">Geschäft löschen</string>
+    <string name="store_edit_cancel">Bearbeiten abbrechen</string>
+    <string name="store_color">Farbe %1$d</string>
+
+    <!-- First start -->
+    <string name="setup_title">Wo kaufst du ein?</string>
+    <string name="setup_intro">Wähle deine Geschäfte aus oder starte ohne. In den Einstellungen kannst du sie jederzeit ändern.</string>
+    <string name="setup_start_without">Ohne Geschäfte starten</string>
+    <plurals name="setup_start_with">
+        <item quantity="one">Mit %d Geschäft starten</item>
+        <item quantity="other">Mit %d Geschäften starten</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Einstellungen</string>
+    <string name="language_and_region">Sprache und Region</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Systemsprache</string>
+    <string name="date_format">Datumsformat</string>
+    <string name="date_format_system">Wie auf dem Gerät</string>
+    <string name="date_format_day_first_dots">Tag.Monat.Jahr</string>
+    <string name="date_format_day_first_slashes">Tag/Monat/Jahr</string>
+    <string name="date_format_day_first_dashes">Tag-Monat-Jahr</string>
+    <string name="date_format_month_first">Monat/Tag/Jahr</string>
+    <string name="date_format_year_first_dashes">Jahr-Monat-Tag</string>
+    <string name="date_format_year_first_slashes">Jahr/Monat/Tag</string>
+    <string name="appearance">Darstellung</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+
+    <!-- Seasonal designs -->
+    <string name="seasonal_designs">Saisonale Designs</string>
+    <string name="seasonal_designs_enable">Aktivieren</string>
+    <string name="seasonal_designs_description">Einkaufsliste passend zur Jahreszeit</string>
+    <string name="designs">Designs</string>
+    <string name="designs_count_none">Keine</string>
+    <string name="season_new_year">Neujahr</string>
+    <string name="season_new_year_description">Feuerwerk, 1. Januar</string>
+    <string name="season_spring">Frühlingsbeginn</string>
+    <string name="season_spring_description">Blühende Blumen, 20. bis 31. März</string>
+    <string name="season_easter">Ostern</string>
+    <string name="season_easter_description">Ostereier, Karfreitag bis Ostermontag</string>
+    <string name="season_pride">Pride Month</string>
+    <string name="season_pride_description">Bunte Herzen, 1. bis 30. Juni</string>
+    <string name="season_halloween">Halloween</string>
+    <string name="season_halloween_description">Kürbisse, 25. bis 31. Oktober</string>
+    <string name="season_winter">Winter</string>
+    <string name="season_winter_description">Schneefall, 1. bis 31. Dezember</string>
+    <string name="season_christmas">Weihnachten</string>
+    <string name="season_christmas_description">Schlitten, 24. und 25. Dezember</string>
+</resources>

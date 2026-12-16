@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.Store
 
@@ -78,7 +80,7 @@ fun AddItemSection(
         InputRow(
             value = newItemText,
             onValueChange = onNewItemTextChange,
-            placeholder = "Neuer Eintrag",
+            placeholder = stringResource(R.string.item_new),
             onDone = onAddItem,
             isBelowChips = stores.isNotEmpty(),
         ) {

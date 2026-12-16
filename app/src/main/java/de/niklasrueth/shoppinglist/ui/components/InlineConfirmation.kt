@@ -12,8 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.Store
 
 /** Rückfrage in der Leiste oben, bevor die geöffnete Einkaufsliste oder Zutatenliste gelöscht wird. */
@@ -33,7 +35,7 @@ fun DeleteConfirmation(
         modifier = modifier.graphicsLayer { this.alpha = alpha.value },
     ) {
         Text(
-            text = "Endgültig löschen?",
+            text = stringResource(R.string.delete_question),
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -42,7 +44,7 @@ fun DeleteConfirmation(
                 .padding(start = 4.dp),
         )
         ConfirmActions(
-            cancelDescription = "Löschen abbrechen",
+            cancelDescription = stringResource(R.string.delete_cancel),
             confirmDescription = confirmDescription,
             onCancel = onCancel,
             onConfirm = onConfirm,
@@ -60,10 +62,10 @@ fun RemoveStoreConfirmation(
 ) {
     BackHandler(onBack = onCancel)
 
-    StoreRow(store = store, text = "${store.name} löschen?") {
+    StoreRow(store = store, text = stringResource(R.string.delete_named_question, store.name)) {
         ConfirmActions(
-            cancelDescription = "Löschen abbrechen",
-            confirmDescription = "Geschäft löschen",
+            cancelDescription = stringResource(R.string.delete_cancel),
+            confirmDescription = stringResource(R.string.store_delete),
             onCancel = onCancel,
             onConfirm = onConfirm,
             isDestructive = true,

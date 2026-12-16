@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Lista de la compra</string>
+
+    <!-- Common -->
+    <string name="back">Atrás</string>
+    <string name="add">Añadir</string>
+    <string name="edit">Editar</string>
+    <string name="increase">Aumentar</string>
+    <string name="decrease">Reducir</string>
+    <string name="expand">Desplegar</string>
+    <string name="collapse">Contraer</string>
+    <string name="expanded">Desplegado</string>
+    <string name="collapsed">Contraído</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="rename_cancel">Cancelar cambio de nombre</string>
+    <string name="rename_save">Guardar nombre</string>
+    <string name="delete_question">¿Eliminar la lista?</string>
+    <string name="delete_cancel">Cancelar eliminación</string>
+    <string name="delete_named">Eliminar %1$s</string>
+    <string name="delete_named_question">¿Eliminar %1$s?</string>
+
+    <!-- Shopping lists -->
+    <string name="shopping_list">Lista de la compra</string>
+    <string name="shopping_lists">Listas de la compra</string>
+    <string name="lists_active">Activas</string>
+    <string name="lists_active_empty">No hay listas activas</string>
+    <string name="lists_archived">Archivo</string>
+    <string name="lists_archived_empty">No hay listas archivadas</string>
+    <string name="list_empty">Aún no hay nada en la lista.</string>
+    <string name="list_archived_no_items">Esta lista de la compra archivada está vacía.</string>
+    <string name="list_name">Nombre de la lista de la compra</string>
+    <string name="list_create">Crear otra lista de la compra activa</string>
+    <string name="list_archive">Archivar lista</string>
+    <string name="list_delete">Eliminar lista de la compra</string>
+    <string name="list_delete_permanently">Eliminar definitivamente la lista de la compra</string>
+    <string name="menu_open">Abrir menú</string>
+    <string name="item_new">Nuevo artículo</string>
+    <string name="items_progress">Completados: %1$d, total: %2$d</string>
+
+    <!-- Ingredient lists -->
+    <string name="ingredient_list">Lista de ingredientes</string>
+    <string name="ingredient_lists">Listas de ingredientes</string>
+    <string name="ingredient_lists_empty">Aún no hay listas de ingredientes.</string>
+    <string name="ingredient_list_new">Nueva lista de ingredientes</string>
+    <string name="ingredient_list_open">Abrir lista de ingredientes</string>
+    <string name="ingredient_list_name">Nombre de la lista de ingredientes</string>
+    <string name="ingredient_list_delete">Eliminar lista de ingredientes</string>
+    <string name="ingredients_empty">Aún no hay ingredientes.</string>
+    <string name="ingredients_none">Sin ingredientes</string>
+    <string name="ingredients_add">Añadir ingredientes</string>
+    <string name="ingredient_new">Nuevo ingrediente</string>
+    <plurals name="ingredient_count">
+        <item quantity="one">%d ingrediente</item>
+        <item quantity="many">%d de ingredientes</item>
+        <item quantity="other">%d ingredientes</item>
+    </plurals>
+
+    <!-- Stores -->
+    <string name="stores">Tiendas</string>
+    <string name="stores_count_none">Ninguna</string>
+    <string name="stores_empty">Aún no hay tiendas.\nLa lista de la compra también funciona sin ellas.</string>
+    <string name="store_none">Sin tienda</string>
+    <string name="store_new">Nueva tienda</string>
+    <string name="store_name">Nombre de la tienda</string>
+    <string name="store_add">Añadir tienda</string>
+    <string name="store_save">Guardar tienda</string>
+    <string name="store_delete">Eliminar tienda</string>
+    <string name="store_edit_cancel">Cancelar edición</string>
+    <string name="store_color">Color %1$d</string>
+
+    <!-- First start -->
+    <string name="setup_title">¿Dónde compras?</string>
+    <string name="setup_intro">Elige tus tiendas o empieza sin ellas. Puedes cambiarlas en cualquier momento en los ajustes.</string>
+    <string name="setup_start_without">Empezar sin tiendas</string>
+    <plurals name="setup_start_with">
+        <item quantity="one">Empezar con %d tienda</item>
+        <item quantity="many">Empezar con %d de tiendas</item>
+        <item quantity="other">Empezar con %d tiendas</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Ajustes</string>
+    <string name="language_and_region">Idioma y región</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">Idioma del sistema</string>
+    <string name="date_format">Formato de fecha</string>
+    <string name="date_format_system">Como en el dispositivo</string>
+    <string name="date_format_day_first_dots">Día.Mes.Año</string>
+    <string name="date_format_day_first_slashes">Día/Mes/Año</string>
+    <string name="date_format_day_first_dashes">Día-Mes-Año</string>
+    <string name="date_format_month_first">Mes/Día/Año</string>
+    <string name="date_format_year_first_dashes">Año-Mes-Día</string>
+    <string name="date_format_year_first_slashes">Año/Mes/Día</string>
+    <string name="appearance">Apariencia</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+
+    <!-- Seasonal designs -->
+    <string name="seasonal_designs">Diseños de temporada</string>
+    <string name="seasonal_designs_enable">Activar</string>
+    <string name="seasonal_designs_description">Lista de la compra acorde con la temporada</string>
+    <string name="designs">Diseños</string>
+    <string name="designs_count_none">Ninguno</string>
+    <string name="season_new_year">Año Nuevo</string>
+    <string name="season_new_year_description">Fuegos artificiales, 1 de enero</string>
+    <string name="season_spring">Inicio de la primavera</string>
+    <string name="season_spring_description">Flores abiertas, del 20 al 31 de marzo</string>
+    <string name="season_easter">Pascua</string>
+    <string name="season_easter_description">Huevos de Pascua, del Viernes Santo al Lunes de Pascua</string>
+    <string name="season_pride">Mes del Orgullo</string>
+    <string name="season_pride_description">Corazones de colores, del 1 al 30 de junio</string>
+    <string name="season_halloween">Halloween</string>
+    <string name="season_halloween_description">Calabazas, del 25 al 31 de octubre</string>
+    <string name="season_winter">Invierno</string>
+    <string name="season_winter_description">Nevada, del 1 al 31 de diciembre</string>
+    <string name="season_christmas">Navidad</string>
+    <string name="season_christmas_description">Trineo, 24 y 25 de diciembre</string>
+</resources>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Handleliste</string>
+
+    <!-- Common -->
+    <string name="back">Tilbake</string>
+    <string name="add">Legg til</string>
+    <string name="edit">Rediger</string>
+    <string name="increase">Øk</string>
+    <string name="decrease">Reduser</string>
+    <string name="expand">Utvid</string>
+    <string name="collapse">Skjul</string>
+    <string name="expanded">Utvidet</string>
+    <string name="collapsed">Skjult</string>
+    <string name="rename">Gi nytt navn</string>
+    <string name="rename_cancel">Avbryt navneendring</string>
+    <string name="rename_save">Lagre navnet</string>
+    <string name="delete_question">Slette for godt?</string>
+    <string name="delete_cancel">Avbryt sletting</string>
+    <string name="delete_named">Slett %1$s</string>
+    <string name="delete_named_question">Slette %1$s?</string>
+
+    <!-- Shopping lists -->
+    <string name="shopping_list">Handleliste</string>
+    <string name="shopping_lists">Handlelister</string>
+    <string name="lists_active">Aktive</string>
+    <string name="lists_active_empty">Ingen aktive lister</string>
+    <string name="lists_archived">Arkiv</string>
+    <string name="lists_archived_empty">Ingen arkiverte lister</string>
+    <string name="list_empty">Ingenting på listen ennå.</string>
+    <string name="list_archived_no_items">Denne arkiverte handlelisten er tom.</string>
+    <string name="list_name">Navn på handlelisten</string>
+    <string name="list_create">Opprett en ny aktiv handleliste</string>
+    <string name="list_archive">Arkiver listen</string>
+    <string name="list_delete">Slett handlelisten</string>
+    <string name="list_delete_permanently">Slett handlelisten for godt</string>
+    <string name="menu_open">Åpne menyen</string>
+    <string name="item_new">Ny vare</string>
+    <string name="items_progress">%1$d fullført, %2$d totalt</string>
+
+    <!-- Ingredient lists -->
+    <string name="ingredient_list">Ingrediensliste</string>
+    <string name="ingredient_lists">Ingredienslister</string>
+    <string name="ingredient_lists_empty">Ingen ingredienslister ennå.</string>
+    <string name="ingredient_list_new">Ny ingrediensliste</string>
+    <string name="ingredient_list_open">Åpne ingredienslisten</string>
+    <string name="ingredient_list_name">Navn på ingredienslisten</string>
+    <string name="ingredient_list_delete">Slett ingredienslisten</string>
+    <string name="ingredients_empty">Ingen ingredienser ennå.</string>
+    <string name="ingredients_none">Ingen ingredienser</string>
+    <string name="ingredients_add">Legg til ingrediensene</string>
+    <string name="ingredient_new">Ny ingrediens</string>
+    <plurals name="ingredient_count">
+        <item quantity="one">%d ingrediens</item>
+        <item quantity="other">%d ingredienser</item>
+    </plurals>
+
+    <!-- Stores -->
+    <string name="stores">Butikker</string>
+    <string name="stores_count_none">Ingen</string>
+    <string name="stores_empty">Ingen butikker ennå.\nHandlelisten fungerer også uten.</string>
+    <string name="store_none">Uten butikk</string>
+    <string name="store_new">Ny butikk</string>
+    <string name="store_name">Navn på butikken</string>
+    <string name="store_add">Legg til butikk</string>
+    <string name="store_save">Lagre butikken</string>
+    <string name="store_delete">Slett butikken</string>
+    <string name="store_edit_cancel">Avbryt redigering</string>
+    <string name="store_color">Farge %1$d</string>
+
+    <!-- First start -->
+    <string name="setup_title">Hvor handler du?</string>
+    <string name="setup_intro">Velg butikkene dine, eller start uten. Du kan når som helst endre dem i innstillingene.</string>
+    <string name="setup_start_without">Start uten butikker</string>
+    <plurals name="setup_start_with">
+        <item quantity="one">Start med %d butikk</item>
+        <item quantity="other">Start med %d butikker</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Innstillinger</string>
+    <string name="language_and_region">Språk og region</string>
+    <string name="language">Språk</string>
+    <string name="language_system">Systemspråk</string>
+    <string name="date_format">Datoformat</string>
+    <string name="date_format_system">Som på enheten</string>
+    <string name="date_format_day_first_dots">Dag.Måned.År</string>
+    <string name="date_format_day_first_slashes">Dag/Måned/År</string>
+    <string name="date_format_day_first_dashes">Dag-Måned-År</string>
+    <string name="date_format_month_first">Måned/Dag/År</string>
+    <string name="date_format_year_first_dashes">År-Måned-Dag</string>
+    <string name="date_format_year_first_slashes">År/Måned/Dag</string>
+    <string name="appearance">Utseende</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Lyst</string>
+    <string name="theme_dark">Mørkt</string>
+
+    <!-- Seasonal designs -->
+    <string name="seasonal_designs">Sesongdesign</string>
+    <string name="seasonal_designs_enable">Aktiver</string>
+    <string name="seasonal_designs_description">Handleliste som passer til årstiden</string>
+    <string name="designs">Design</string>
+    <string name="designs_count_none">Ingen</string>
+    <string name="season_new_year">Nyttår</string>
+    <string name="season_new_year_description">Fyrverkeri, 1. januar</string>
+    <string name="season_spring">Vårens begynnelse</string>
+    <string name="season_spring_description">Blomstrende blomster, 20. til 31. mars</string>
+    <string name="season_easter">Påske</string>
+    <string name="season_easter_description">Påskeegg, langfredag til andre påskedag</string>
+    <string name="season_pride">Pride-måneden</string>
+    <string name="season_pride_description">Fargerike hjerter, 1. til 30. juni</string>
+    <string name="season_halloween">Halloween</string>
+    <string name="season_halloween_description">Gresskar, 25. til 31. oktober</string>
+    <string name="season_winter">Vinter</string>
+    <string name="season_winter_description">Snøfall, 1. til 31. desember</string>
+    <string name="season_christmas">Jul</string>
+    <string name="season_christmas_description">Slede, 24. og 25. desember</string>
+</resources>

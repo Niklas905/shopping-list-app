@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 
 internal val InputBoxTopPadding = 4.dp
 
@@ -137,7 +139,7 @@ internal fun InputRow(
 internal fun AddButton(
     enabled: Boolean,
     onClick: () -> Unit,
-    contentDescription: String = "Hinzufügen",
+    contentDescription: String = stringResource(R.string.add),
 ) {
     Spacer(modifier = Modifier.width(8.dp))
     InputActionButton(

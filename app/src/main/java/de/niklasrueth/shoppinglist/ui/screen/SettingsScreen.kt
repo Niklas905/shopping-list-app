@@ -17,8 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
+import de.niklasrueth.shoppinglist.model.AppLanguage
 import de.niklasrueth.shoppinglist.model.SeasonalDesigns
 import de.niklasrueth.shoppinglist.model.ThemeMode
 import de.niklasrueth.shoppinglist.ui.components.ChoiceRow
@@ -37,8 +40,10 @@ fun SettingsScreen(
     seasonalDesigns: SeasonalDesigns,
     onSeasonalDesignsChange: (SeasonalDesigns) -> Unit,
     storeCount: Int,
+    language: AppLanguage,
     dateExample: String,
     onOpenStores: () -> Unit,
+    onOpenLanguages: () -> Unit,
     onOpenDateStyles: () -> Unit,
     onOpenSeasons: () -> Unit,
     onBack: () -> Unit,
@@ -56,31 +61,41 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 10.dp, bottom = 16.dp),
             ) {
-                PageTitle(text = "Einstellungen", onBack = onBack)
+                PageTitle(text = stringResource(R.string.settings), onBack = onBack)
             }
 
-            SectionTitle("Einkaufsliste")
+            SectionTitle(stringResource(R.string.shopping_list))
             ListCard {
                 NavigationRow(
-                    title = "Geschäfte",
-                    value = if (storeCount == 0) "Keine" else storeCount.toString(),
+                    title = stringResource(R.string.stores),
+                    value = if (storeCount == 0) stringResource(R.string.stores_count_none) else storeCount.toString(),
                     onClick = onOpenStores,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            SectionTitle(stringResource(R.string.language_and_region))
+            ListCard {
+                NavigationRow(
+                    title = stringResource(R.string.language),
+                    value = language.label ?: stringResource(R.string.language_system),
+                    onClick = onOpenLanguages,
                 )
                 RowDivider()
                 NavigationRow(
-                    title = "Datumsformat",
+                    title = stringResource(R.string.date_format),
                     value = dateExample,
                     onClick = onOpenDateStyles,
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            SectionTitle("Darstellung")
+            SectionTitle(stringResource(R.string.appearance))
             ListCard(modifier = Modifier.selectableGroup()) {
                 ThemeMode.entries.forEachIndexed { index, mode ->
                     if (index > 0) RowDivider()
                     ChoiceRow(
-                        title = mode.label,
+                        title = stringResource(mode.label),
                         isSelected = mode == themeMode,
                         onClick = { onThemeModeChange(mode) },
                     )
@@ -88,11 +103,11 @@ fun SettingsScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            SectionTitle("Saisonale Designs")
+            SectionTitle(stringResource(R.string.seasonal_designs))
             ListCard {
                 SwitchRow(
-                    title = "Aktivieren",
-                    description = "Einkaufsliste passend zur Jahreszeit",
+                    title = stringResource(R.string.seasonal_designs_enable),
+                    description = stringResource(R.string.seasonal_designs_description),
                     isChecked = seasonalDesigns.isEnabled,
                     onCheckedChange = { onSeasonalDesignsChange(seasonalDesigns.copy(isEnabled = it)) },
                 )
@@ -100,14 +115,17 @@ fun SettingsScreen(
                     Column {
                         RowDivider()
                         NavigationRow(
-                            title = "Designs",
-                            value = if (seasonalDesigns.seasons.isEmpty()) "Keine" else seasonalDesigns.seasons.size.toString(),
+                            title = stringResource(R.string.designs),
+                            value = if (seasonalDesigns.seasons.isEmpty()) {
+                                stringResource(R.string.designs_count_none)
+                            } else {
+                                seasonalDesigns.seasons.size.toString()
+                            },
                             onClick = onOpenSeasons,
                         )
                     }
                 }
             }
-
         }
     }
 }
@@ -132,8 +150,10 @@ private fun SettingsScreenPreview() {
             seasonalDesigns = SeasonalDesigns(),
             onSeasonalDesignsChange = {},
             storeCount = 3,
+            language = AppLanguage.SYSTEM,
             dateExample = "16.12.2026",
             onOpenStores = {},
+            onOpenLanguages = {},
             onOpenDateStyles = {},
             onOpenSeasons = {},
             onBack = {},

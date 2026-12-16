@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Liste de courses</string>
+
+    <!-- Common -->
+    <string name="back">Retour</string>
+    <string name="add">Ajouter</string>
+    <string name="edit">Modifier</string>
+    <string name="increase">Augmenter</string>
+    <string name="decrease">Diminuer</string>
+    <string name="expand">Développer</string>
+    <string name="collapse">Réduire</string>
+    <string name="expanded">Développé</string>
+    <string name="collapsed">Réduit</string>
+    <string name="rename">Renommer</string>
+    <string name="rename_cancel">Annuler le renommage</string>
+    <string name="rename_save">Enregistrer le nom</string>
+    <string name="delete_question">Supprimer la liste ?</string>
+    <string name="delete_cancel">Annuler la suppression</string>
+    <string name="delete_named">Supprimer %1$s</string>
+    <string name="delete_named_question">Supprimer %1$s ?</string>
+
+    <!-- Shopping lists -->
+    <string name="shopping_list">Liste de courses</string>
+    <string name="shopping_lists">Listes de courses</string>
+    <string name="lists_active">Actives</string>
+    <string name="lists_active_empty">Aucune liste active</string>
+    <string name="lists_archived">Archives</string>
+    <string name="lists_archived_empty">Aucune liste archivée</string>
+    <string name="list_empty">Rien sur la liste pour l’instant.</string>
+    <string name="list_archived_no_items">Cette liste de courses archivée est vide.</string>
+    <string name="list_name">Nom de la liste de courses</string>
+    <string name="list_create">Créer une autre liste de courses active</string>
+    <string name="list_archive">Archiver la liste</string>
+    <string name="list_delete">Supprimer la liste de courses</string>
+    <string name="list_delete_permanently">Supprimer définitivement la liste de courses</string>
+    <string name="menu_open">Ouvrir le menu</string>
+    <string name="item_new">Nouvel article</string>
+    <string name="items_progress">Cochés : %1$d, total : %2$d</string>
+
+    <!-- Ingredient lists -->
+    <string name="ingredient_list">Liste d’ingrédients</string>
+    <string name="ingredient_lists">Listes d’ingrédients</string>
+    <string name="ingredient_lists_empty">Aucune liste d’ingrédients pour l’instant.</string>
+    <string name="ingredient_list_new">Nouvelle liste d’ingrédients</string>
+    <string name="ingredient_list_open">Ouvrir la liste d’ingrédients</string>
+    <string name="ingredient_list_name">Nom de la liste d’ingrédients</string>
+    <string name="ingredient_list_delete">Supprimer la liste d’ingrédients</string>
+    <string name="ingredients_empty">Aucun ingrédient pour l’instant.</string>
+    <string name="ingredients_none">Aucun ingrédient</string>
+    <string name="ingredients_add">Ajouter les ingrédients</string>
+    <string name="ingredient_new">Nouvel ingrédient</string>
+    <plurals name="ingredient_count">
+        <item quantity="one">%d ingrédient</item>
+        <item quantity="many">%d d’ingrédients</item>
+        <item quantity="other">%d ingrédients</item>
+    </plurals>
+
+    <!-- Stores -->
+    <string name="stores">Magasins</string>
+    <string name="stores_count_none">Aucun</string>
+    <string name="stores_empty">Aucun magasin pour l’instant.\nLa liste de courses fonctionne aussi sans.</string>
+    <string name="store_none">Sans magasin</string>
+    <string name="store_new">Nouveau magasin</string>
+    <string name="store_name">Nom du magasin</string>
+    <string name="store_add">Ajouter le magasin</string>
+    <string name="store_save">Enregistrer le magasin</string>
+    <string name="store_delete">Supprimer le magasin</string>
+    <string name="store_edit_cancel">Annuler la modification</string>
+    <string name="store_color">Couleur %1$d</string>
+
+    <!-- First start -->
+    <string name="setup_title">Où fais-tu tes courses ?</string>
+    <string name="setup_intro">Choisis tes magasins ou commence sans. Tu peux les modifier à tout moment dans les paramètres.</string>
+    <string name="setup_start_without">Commencer sans magasin</string>
+    <plurals name="setup_start_with">
+        <item quantity="one">Commencer avec %d magasin</item>
+        <item quantity="many">Commencer avec %d de magasins</item>
+        <item quantity="other">Commencer avec %d magasins</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Paramètres</string>
+    <string name="language_and_region">Langue et région</string>
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du système</string>
+    <string name="date_format">Format de date</string>
+    <string name="date_format_system">Comme sur l’appareil</string>
+    <string name="date_format_day_first_dots">Jour.Mois.Année</string>
+    <string name="date_format_day_first_slashes">Jour/Mois/Année</string>
+    <string name="date_format_day_first_dashes">Jour-Mois-Année</string>
+    <string name="date_format_month_first">Mois/Jour/Année</string>
+    <string name="date_format_year_first_dashes">Année-Mois-Jour</string>
+    <string name="date_format_year_first_slashes">Année/Mois/Jour</string>
+    <string name="appearance">Apparence</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+
+    <!-- Seasonal designs -->
+    <string name="seasonal_designs">Thèmes saisonniers</string>
+    <string name="seasonal_designs_enable">Activer</string>
+    <string name="seasonal_designs_description">Liste de courses aux couleurs de la saison</string>
+    <string name="designs">Thèmes</string>
+    <string name="designs_count_none">Aucun</string>
+    <string name="season_new_year">Nouvel An</string>
+    <string name="season_new_year_description">Feux d’artifice, 1er janvier</string>
+    <string name="season_spring">Début du printemps</string>
+    <string name="season_spring_description">Fleurs épanouies, du 20 au 31 mars</string>
+    <string name="season_easter">Pâques</string>
+    <string name="season_easter_description">Œufs de Pâques, du Vendredi saint au lundi de Pâques</string>
+    <string name="season_pride">Mois des fiertés</string>
+    <string name="season_pride_description">Cœurs colorés, du 1er au 30 juin</string>
+    <string name="season_halloween">Halloween</string>
+    <string name="season_halloween_description">Citrouilles, du 25 au 31 octobre</string>
+    <string name="season_winter">Hiver</string>
+    <string name="season_winter_description">Chutes de neige, du 1er au 31 décembre</string>
+    <string name="season_christmas">Noël</string>
+    <string name="season_christmas_description">Traîneau, 24 et 25 décembre</string>
+</resources>

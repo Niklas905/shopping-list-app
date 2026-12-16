@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">Lista zakupów</string>
+
+    <!-- Common -->
+    <string name="back">Wstecz</string>
+    <string name="add">Dodaj</string>
+    <string name="edit">Edytuj</string>
+    <string name="increase">Zwiększ</string>
+    <string name="decrease">Zmniejsz</string>
+    <string name="expand">Rozwiń</string>
+    <string name="collapse">Zwiń</string>
+    <string name="expanded">Rozwinięte</string>
+    <string name="collapsed">Zwinięte</string>
+    <string name="rename">Zmień nazwę</string>
+    <string name="rename_cancel">Anuluj zmianę nazwy</string>
+    <string name="rename_save">Zapisz nazwę</string>
+    <string name="delete_question">Usunąć na stałe?</string>
+    <string name="delete_cancel">Anuluj usuwanie</string>
+    <string name="delete_named">Usuń %1$s</string>
+    <string name="delete_named_question">Usunąć %1$s?</string>
+
+    <!-- Shopping lists -->
+    <string name="shopping_list">Lista zakupów</string>
+    <string name="shopping_lists">Listy zakupów</string>
+    <string name="lists_active">Aktywne</string>
+    <string name="lists_active_empty">Brak aktywnych list</string>
+    <string name="lists_archived">Archiwum</string>
+    <string name="lists_archived_empty">Brak zarchiwizowanych list</string>
+    <string name="list_empty">Na liście jeszcze nic nie ma.</string>
+    <string name="list_archived_no_items">Ta zarchiwizowana lista zakupów jest pusta.</string>
+    <string name="list_name">Nazwa listy zakupów</string>
+    <string name="list_create">Utwórz kolejną aktywną listę zakupów</string>
+    <string name="list_archive">Zarchiwizuj listę</string>
+    <string name="list_delete">Usuń listę zakupów</string>
+    <string name="list_delete_permanently">Usuń listę zakupów na stałe</string>
+    <string name="menu_open">Otwórz menu</string>
+    <string name="item_new">Nowa pozycja</string>
+    <string name="items_progress">Gotowe: %1$d, razem: %2$d</string>
+
+    <!-- Ingredient lists -->
+    <string name="ingredient_list">Lista składników</string>
+    <string name="ingredient_lists">Listy składników</string>
+    <string name="ingredient_lists_empty">Nie ma jeszcze list składników.</string>
+    <string name="ingredient_list_new">Nowa lista składników</string>
+    <string name="ingredient_list_open">Otwórz listę składników</string>
+    <string name="ingredient_list_name">Nazwa listy składników</string>
+    <string name="ingredient_list_delete">Usuń listę składników</string>
+    <string name="ingredients_empty">Nie ma jeszcze składników.</string>
+    <string name="ingredients_none">Brak składników</string>
+    <string name="ingredients_add">Dodaj składniki</string>
+    <string name="ingredient_new">Nowy składnik</string>
+    <plurals name="ingredient_count">
+        <item quantity="one">%d składnik</item>
+        <item quantity="few">%d składniki</item>
+        <item quantity="many">%d składników</item>
+        <item quantity="other">%d składnika</item>
+    </plurals>
+
+    <!-- Stores -->
+    <string name="stores">Sklepy</string>
+    <string name="stores_count_none">Brak</string>
+    <string name="stores_empty">Nie ma jeszcze sklepów.\nLista zakupów działa też bez nich.</string>
+    <string name="store_none">Bez sklepu</string>
+    <string name="store_new">Nowy sklep</string>
+    <string name="store_name">Nazwa sklepu</string>
+    <string name="store_add">Dodaj sklep</string>
+    <string name="store_save">Zapisz sklep</string>
+    <string name="store_delete">Usuń sklep</string>
+    <string name="store_edit_cancel">Anuluj edycję</string>
+    <string name="store_color">Kolor %1$d</string>
+
+    <!-- First start -->
+    <string name="setup_title">Gdzie robisz zakupy?</string>
+    <string name="setup_intro">Wybierz swoje sklepy albo zacznij bez nich. W ustawieniach możesz je zmienić w każdej chwili.</string>
+    <string name="setup_start_without">Zacznij bez sklepów</string>
+    <plurals name="setup_start_with">
+        <item quantity="one">Zacznij z %d sklepem</item>
+        <item quantity="few">Zacznij z %d sklepami</item>
+        <item quantity="many">Zacznij z %d sklepami</item>
+        <item quantity="other">Zacznij z %d sklepu</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings">Ustawienia</string>
+    <string name="language_and_region">Język i region</string>
+    <string name="language">Język</string>
+    <string name="language_system">Język systemu</string>
+    <string name="date_format">Format daty</string>
+    <string name="date_format_system">Jak na urządzeniu</string>
+    <string name="date_format_day_first_dots">Dzień.Miesiąc.Rok</string>
+    <string name="date_format_day_first_slashes">Dzień/Miesiąc/Rok</string>
+    <string name="date_format_day_first_dashes">Dzień-Miesiąc-Rok</string>
+    <string name="date_format_month_first">Miesiąc/Dzień/Rok</string>
+    <string name="date_format_year_first_dashes">Rok-Miesiąc-Dzień</string>
+    <string name="date_format_year_first_slashes">Rok/Miesiąc/Dzień</string>
+    <string name="appearance">Wygląd</string>
+    <string name="theme_system">Systemowy</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+
+    <!-- Seasonal designs -->
+    <string name="seasonal_designs">Motywy sezonowe</string>
+    <string name="seasonal_designs_enable">Włącz</string>
+    <string name="seasonal_designs_description">Lista zakupów dopasowana do pory roku</string>
+    <string name="designs">Motywy</string>
+    <string name="designs_count_none">Brak</string>
+    <string name="season_new_year">Nowy Rok</string>
+    <string name="season_new_year_description">Fajerwerki, 1 stycznia</string>
+    <string name="season_spring">Początek wiosny</string>
+    <string name="season_spring_description">Kwitnące kwiaty, od 20 do 31 marca</string>
+    <string name="season_easter">Wielkanoc</string>
+    <string name="season_easter_description">Pisanki, od Wielkiego Piątku do Poniedziałku Wielkanocnego</string>
+    <string name="season_pride">Miesiąc Dumy</string>
+    <string name="season_pride_description">Kolorowe serca, od 1 do 30 czerwca</string>
+    <string name="season_halloween">Halloween</string>
+    <string name="season_halloween_description">Dynie, od 25 do 31 października</string>
+    <string name="season_winter">Zima</string>
+    <string name="season_winter_description">Opady śniegu, od 1 do 31 grudnia</string>
+    <string name="season_christmas">Boże Narodzenie</string>
+    <string name="season_christmas_description">Sanie, 24 i 25 grudnia</string>
+</resources>

@@ -13,7 +13,7 @@
         android:theme="@style/Theme.Einkaufsliste">
         <activity
             android:name=".MainActivity"
-            android:configChanges="uiMode"
+            android:configChanges="uiMode|locale|layoutDirection"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Einkaufsliste"

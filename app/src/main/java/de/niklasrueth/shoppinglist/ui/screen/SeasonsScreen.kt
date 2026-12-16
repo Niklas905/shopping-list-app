@@ -4,7 +4,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.Season
 import de.niklasrueth.shoppinglist.ui.components.ListPage
 import de.niklasrueth.shoppinglist.ui.components.PageSurface
@@ -24,15 +26,15 @@ fun SeasonsScreen(
 
     PageSurface {
         ListPage(
-            header = { PageTitle(text = "Saisonale Designs", onBack = onBack) },
+            header = { PageTitle(text = stringResource(R.string.seasonal_designs), onBack = onBack) },
             itemCount = Season.entries.size,
             modifier = Modifier.safeDrawingPadding(),
         ) {
             Season.entries.forEachIndexed { index, season ->
                 if (index > 0) RowDivider()
                 SwitchRow(
-                    title = season.label,
-                    description = season.description,
+                    title = stringResource(season.label),
+                    description = stringResource(season.description),
                     isChecked = season in seasons,
                     onCheckedChange = { isOn -> onSeasonsChange(if (isOn) seasons + season else seasons - season) },
                 )

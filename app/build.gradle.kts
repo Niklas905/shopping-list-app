@@ -35,6 +35,18 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    androidResources {
+        // Trägt die Sprachen in die Android-Einstellungen ein (ab Android 13)
+        generateLocaleConfig = true
+        // Ohne fremde Sprachen aus Bibliotheken: Sonst gälte etwa Italienisch als unterstützt
+        localeFilters += listOf("en", "de", "es", "fr", "nb", "pl")
+    }
+    bundle {
+        // Alle Sprachen mitliefern, damit die Auswahl in der App auch aus dem Play Store funktioniert
+        language {
+            enableSplit = false
+        }
+    }
     buildFeatures {
         compose = true
     }

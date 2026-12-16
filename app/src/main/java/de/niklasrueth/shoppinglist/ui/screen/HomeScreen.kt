@@ -68,10 +68,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
 import de.niklasrueth.shoppinglist.model.DateStyle
@@ -199,15 +201,15 @@ fun HomeScreen(
                 drawerContainerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Text(
-                    text = "Einkaufslisten",
+                    text = stringResource(R.string.shopping_lists),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 24.dp, bottom = 12.dp),
                 )
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    item { DrawerSectionTitle("Aktiv") }
+                    item { DrawerSectionTitle(stringResource(R.string.lists_active)) }
                     if (lists.activeLists.isEmpty()) {
-                        item { DrawerHint("Keine aktiven Listen") }
+                        item { DrawerHint(stringResource(R.string.lists_active_empty)) }
                     }
                     items(items = lists.activeLists, key = { list -> list.id }) { list ->
                         DrawerItem(
@@ -218,9 +220,9 @@ fun HomeScreen(
                         )
                     }
 
-                    item { DrawerSectionTitle("Archiv") }
+                    item { DrawerSectionTitle(stringResource(R.string.lists_archived)) }
                     if (lists.archivedLists.isEmpty()) {
-                        item { DrawerHint("Keine archivierten Listen") }
+                        item { DrawerHint(stringResource(R.string.lists_archived_empty)) }
                     }
                     items(items = lists.archivedLists, key = { list -> list.id }) { list ->
                         DrawerItem(
@@ -234,7 +236,7 @@ fun HomeScreen(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
                 DrawerItem(
-                    label = "Zutatenlisten",
+                    label = stringResource(R.string.ingredient_lists),
                     icon = RecipeIcon,
                     isSelected = false,
                     onClick = {
@@ -243,7 +245,7 @@ fun HomeScreen(
                     },
                 )
                 DrawerItem(
-                    label = "Einstellungen",
+                    label = stringResource(R.string.settings),
                     icon = Icons.Default.Settings,
                     isSelected = false,
                     onClick = {
@@ -294,9 +296,9 @@ fun HomeScreen(
                 if (shoppingItems.isEmpty()) {
                     Text(
                         text = if (isArchived) {
-                            "Diese archivierte Einkaufsliste enthält keine Einträge."
+                            stringResource(R.string.list_archived_no_items)
                         } else {
-                            "Noch nichts auf der Liste."
+                            stringResource(R.string.list_empty)
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -391,17 +393,17 @@ fun HomeScreen(
                         },
                     ) {
                         if (Season.PRIDE in seasons) {
-                            PrideMenuIcon(contentDescription = "Menü öffnen", isMoving = !isCovered)
+                            PrideMenuIcon(contentDescription = stringResource(R.string.menu_open), isMoving = !isCovered)
                         } else {
                             Icon(
                                 imageVector = Icons.Default.Menu,
-                                contentDescription = "Menü öffnen",
+                                contentDescription = stringResource(R.string.menu_open),
                             )
                         }
                     }
                     if (titleMode == TitleMode.CONFIRM_DELETE) {
                         DeleteConfirmation(
-                            confirmDescription = "Einkaufsliste löschen",
+                            confirmDescription = stringResource(R.string.list_delete),
                             onCancel = { titleMode = TitleMode.SHOW },
                             onConfirm = {
                                 titleMode = TitleMode.SHOW
@@ -411,7 +413,7 @@ fun HomeScreen(
                         )
                     } else {
                         EditableListTitle(
-                            name = currentTitle ?: "Einkaufsliste",
+                            name = currentTitle ?: stringResource(R.string.shopping_list),
                             isEditing = titleMode == TitleMode.RENAME && currentList != null,
                             onStartEditing = { if (currentList != null) titleMode = TitleMode.RENAME },
                             onFinishEditing = { newName ->
@@ -436,20 +438,20 @@ fun HomeScreen(
                             // Archivierte Listen lassen sich endgültig löschen, aktive archivieren
                             if (isArchived) {
                                 DeleteButton(
-                                    contentDescription = "Einkaufsliste endgültig löschen",
+                                    contentDescription = stringResource(R.string.list_delete_permanently),
                                     onClick = { titleMode = TitleMode.CONFIRM_DELETE },
                                 )
                             } else {
                                 IconButton(onClick = { lists.archiveCurrent() }) {
                                     Icon(
                                         imageVector = ArchiveIconVector,
-                                        contentDescription = "Liste archivieren",
+                                        contentDescription = stringResource(R.string.list_archive),
                                     )
                                 }
                                 IconButton(onClick = { lists.create() }) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
-                                        contentDescription = "Weitere aktive Einkaufsliste erstellen",
+                                        contentDescription = stringResource(R.string.list_create),
                                     )
                                 }
                             }

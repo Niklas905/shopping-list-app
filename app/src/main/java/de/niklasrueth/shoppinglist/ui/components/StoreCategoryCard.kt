@@ -29,12 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import de.niklasrueth.shoppinglist.config.StoreConfig
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.model.ShoppingItem
 import de.niklasrueth.shoppinglist.model.checkedQuantity
 import de.niklasrueth.shoppinglist.model.totalQuantity
@@ -94,6 +95,9 @@ private fun StoreCategoryHeader(
 ) {
     val colors = MaterialTheme.colorScheme
     val arrowRotation by animateFloatAsState(if (isExpanded) 0f else -90f, label = "arrowRotation")
+    val expandedState = stringResource(if (isExpanded) R.string.expanded else R.string.collapsed)
+    val noStoreDescription = stringResource(R.string.store_none)
+    val progressDescription = stringResource(R.string.items_progress, checkedQuantity, totalQuantity)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -101,10 +105,10 @@ private fun StoreCategoryHeader(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(
-                onClickLabel = if (isExpanded) "Zuklappen" else "Aufklappen",
+                onClickLabel = stringResource(if (isExpanded) R.string.collapse else R.string.expand),
                 onClick = onClick,
             )
-            .semantics { stateDescription = if (isExpanded) "Aufgeklappt" else "Zugeklappt" }
+            .semantics { stateDescription = expandedState }
             .heightIn(min = 48.dp)
             .padding(start = 16.dp, end = 12.dp),
     ) {
@@ -126,7 +130,7 @@ private fun StoreCategoryHeader(
             Spacer(
                 modifier = Modifier
                     .weight(1f)
-                    .semantics { contentDescription = StoreConfig.NO_STORE_LABEL },
+                    .semantics { contentDescription = noStoreDescription },
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -134,9 +138,7 @@ private fun StoreCategoryHeader(
             text = "$checkedQuantity / $totalQuantity",
             style = MaterialTheme.typography.labelLarge,
             color = colors.onSurfaceVariant,
-            modifier = Modifier.semantics {
-                contentDescription = "$checkedQuantity erledigt, $totalQuantity gesamt"
-            },
+            modifier = Modifier.semantics { contentDescription = progressDescription },
         )
         Spacer(modifier = Modifier.width(6.dp))
         Icon(

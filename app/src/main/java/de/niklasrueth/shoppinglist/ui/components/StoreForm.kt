@@ -24,12 +24,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.model.Store
 import de.niklasrueth.shoppinglist.ui.theme.muted
@@ -82,7 +84,7 @@ internal fun StoreForm(
             itemsIndexed(StoreConfig.PRESET_COLORS) { index, hex ->
                 ColorSwatch(
                     color = Store(name = "", colorHex = hex).color,
-                    description = "Farbe ${index + 1}",
+                    description = stringResource(R.string.store_color, index + 1),
                     isSelected = hex.equals(colorHex, ignoreCase = true),
                     onClick = { chosenColorHex = hex },
                 )
@@ -92,7 +94,7 @@ internal fun StoreForm(
         InputRow(
             value = name,
             onValueChange = { name = it },
-            placeholder = if (store == null) "Neues Geschäft" else "Name des Geschäfts",
+            placeholder = if (store == null) stringResource(R.string.store_new) else stringResource(R.string.store_name),
             onDone = { confirm() },
             capitalization = KeyboardCapitalization.Words,
             isBelowChips = true,
@@ -101,14 +103,14 @@ internal fun StoreForm(
         ) {
             if (store == null) {
                 AddButton(
-                    contentDescription = "Geschäft hinzufügen",
+                    contentDescription = stringResource(R.string.store_add),
                     enabled = isValid,
                     onClick = { confirm() },
                 )
             } else {
                 ConfirmActions(
-                    cancelDescription = "Bearbeiten abbrechen",
-                    confirmDescription = "Geschäft speichern",
+                    cancelDescription = stringResource(R.string.store_edit_cancel),
+                    confirmDescription = stringResource(R.string.store_save),
                     onCancel = onCancel,
                     onConfirm = { confirm() },
                     isConfirmEnabled = isValid,
