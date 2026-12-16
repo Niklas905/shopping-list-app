@@ -229,7 +229,7 @@ fun HomeScreen(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
                 DrawerItem(
-                    label = "Rezepte",
+                    label = "Zutatenlisten",
                     icon = RecipeIcon,
                     isSelected = false,
                     onClick = {
@@ -367,7 +367,7 @@ fun HomeScreen(
                     )
                 }
 
-                // Gleicher Aufbau wie die Kopfzeile von Rezepten und Einstellungen
+                // Gleicher Aufbau wie die Kopfzeile von Zutatenlisten und Einstellungen
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 
 internal val InputBoxTopPadding = 4.dp
 
-/** Schlichte, runde Box für alle Eingaben, gemeinsam für Einkaufsliste und Rezepte. */
+/** Schlichte, runde Box für alle Eingaben, gemeinsam für Einkaufsliste und Zutatenlisten. */
 @Composable
 internal fun InputBox(
     modifier: Modifier = Modifier,

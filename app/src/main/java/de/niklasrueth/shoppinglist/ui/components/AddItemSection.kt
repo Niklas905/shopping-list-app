@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.Store
 
-/** Inhalt des Eingabebereichs: Rezeptvorschläge, Geschäfte (falls es welche gibt) und Eintragsfeld. */
+/** Inhalt des Eingabebereichs: passende Zutatenlisten, Geschäfte (falls es welche gibt) und Eintragsfeld. */
 @Composable
 fun AddItemSection(
     newItemText: String,

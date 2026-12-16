@@ -33,7 +33,7 @@ private val MinusIcon: ImageVector = ImageVector.Builder(
     }
 }.build()
 
-/** Minus, Anzahl und Plus: gemeinsam für Einträge der Einkaufsliste und Zutaten eines Rezepts. */
+/** Minus, Anzahl und Plus: gemeinsam für Einträge der Einkaufsliste und Zutaten einer Zutatenliste. */
 @Composable
 internal fun QuantityStepper(
     quantity: Int,

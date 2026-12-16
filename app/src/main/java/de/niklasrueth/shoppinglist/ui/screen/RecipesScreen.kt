@@ -56,7 +56,7 @@ import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
 
 private const val PAGE_ANIMATION_MILLIS = 280
 
-/** Übersicht aller Rezepte und, nach dem Antippen, das einzelne Rezept mit seinen Zutaten. */
+/** Übersicht aller Zutatenlisten und, nach dem Antippen, die einzelne Liste mit ihren Zutaten. */
 @Composable
 fun RecipesScreen(
     recipes: List<Recipe>,
@@ -65,7 +65,7 @@ fun RecipesScreen(
     onBack: () -> Unit,
 ) {
     var openRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
-    // Ein gerade angelegtes Rezept soll sofort Zutaten annehmen
+    // Eine gerade angelegte Zutatenliste soll sofort Zutaten annehmen
     var newRecipeId by remember { mutableStateOf<String?>(null) }
 
     PageSurface {
@@ -88,7 +88,7 @@ fun RecipesScreen(
                     recipes = recipes,
                     onOpen = { openRecipeId = it.id },
                     onCreate = { name ->
-                        // Gibt es den Namen schon, wird das vorhandene Rezept geöffnet
+                        // Gibt es den Namen schon, wird die vorhandene Zutatenliste geöffnet
                         val existing = recipes.find { it.name.equals(name, ignoreCase = true) }
                         val target = existing ?: Recipe(name = name).also(onSave)
                         newRecipeId = target.id
@@ -125,10 +125,10 @@ private fun RecipeOverview(
     BackHandler(onBack = onBack)
 
     RecipePage(
-        header = { PageTitle(text = "Rezepte", onBack = onBack) },
+        header = { PageTitle(text = "Zutatenlisten", onBack = onBack) },
         itemCount = recipes.size,
-        emptyText = "Noch keine Rezepte.",
-        inputPlaceholder = "Neues Rezept",
+        emptyText = "Noch keine Zutatenlisten.",
+        inputPlaceholder = "Neue Zutatenliste",
         onSubmit = onCreate,
     ) {
         recipes.forEachIndexed { index, recipe ->
@@ -137,7 +137,7 @@ private fun RecipeOverview(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "Rezept öffnen") { onOpen(recipe) }
+                    .clickable(onClickLabel = "Zutatenliste öffnen") { onOpen(recipe) }
                     .heightIn(min = 54.dp)
                     .padding(horizontal = 16.dp),
             ) {
@@ -186,7 +186,7 @@ private fun RecipeEditor(
             )
             if (isConfirmingDelete) {
                 DeleteConfirmation(
-                    confirmDescription = "Rezept löschen",
+                    confirmDescription = "Zutatenliste löschen",
                     onCancel = { isConfirmingDelete = false },
                     onConfirm = onDelete,
                 )
@@ -200,11 +200,11 @@ private fun RecipeEditor(
                         if (newName != null && newName != recipe.name) onSave(recipe.copy(name = newName))
                     },
                     modifier = Modifier.weight(1f),
-                    fieldDescription = "Name des Rezepts",
+                    fieldDescription = "Name der Zutatenliste",
                 )
                 if (!isRenaming) {
                     DeleteButton(
-                        contentDescription = "Rezept löschen",
+                        contentDescription = "Zutatenliste löschen",
                         onClick = {
                             focusManager.clearFocus()
                             isConfirmingDelete = true

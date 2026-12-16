@@ -33,7 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Name einer Einkaufsliste oder eines Rezepts, der sich durch Antippen direkt an Ort und Stelle bearbeiten lässt.
+ * Name einer Einkaufsliste oder Zutatenliste, der sich durch Antippen direkt an Ort und Stelle bearbeiten lässt.
  *
  * @param onFinishEditing bekommt den neuen Namen, oder null, wenn abgebrochen wurde
  */

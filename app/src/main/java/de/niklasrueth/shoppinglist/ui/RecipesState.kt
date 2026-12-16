@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
 import de.niklasrueth.shoppinglist.model.Recipe
 
-/** Alle Rezepte, gemeinsam genutzt von der Rezeptseite und den Vorschlägen in der Einkaufsliste. */
+/** Alle Zutatenlisten, gemeinsam genutzt von ihrer eigenen Seite und den Vorschlägen in der Einkaufsliste. */
 @Stable
 class RecipesState(
     private val repository: ShoppingRepository,

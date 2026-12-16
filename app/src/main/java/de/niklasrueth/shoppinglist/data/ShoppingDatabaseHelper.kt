@@ -282,7 +282,7 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
         }
     }
 
-    /** Speichert das Rezept mit allen Zutaten und ersetzt dabei den vorherigen Stand. */
+    /** Speichert die Zutatenliste mit allen Zutaten und ersetzt dabei den vorherigen Stand. */
     suspend fun saveRecipe(recipe: Recipe) = withContext(Dispatchers.IO) {
         writableDatabase.transaction {
             val recipeValues = ContentValues().apply {

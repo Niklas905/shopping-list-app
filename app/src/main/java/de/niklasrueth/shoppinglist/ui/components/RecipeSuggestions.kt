@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.Recipe
 
-/** Messer und Gabel, das Zeichen für Rezepte. */
+/** Messer und Gabel, das Zeichen für Zutatenlisten. */
 internal val RecipeIcon: ImageVector = ImageVector.Builder(
     name = "Recipe",
     defaultWidth = 24.dp,
@@ -45,7 +45,7 @@ internal fun ingredientCountText(count: Int): String = when (count) {
     else -> "$count Zutaten"
 }
 
-/** Passende Rezepte zum eingetippten Text. Antippen legt alle Zutaten in die Einkaufsliste. */
+/** Passende Zutatenlisten zum eingetippten Text. Antippen legt alle Zutaten in die Einkaufsliste. */
 @Composable
 internal fun RecipeSuggestions(
     recipes: List<Recipe>,
@@ -65,7 +65,7 @@ internal fun RecipeSuggestions(
             ) {
                 Icon(
                     imageVector = RecipeIcon,
-                    contentDescription = "Rezept",
+                    contentDescription = "Zutatenliste",
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )

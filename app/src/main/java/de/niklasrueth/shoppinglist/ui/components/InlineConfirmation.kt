@@ -16,7 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.Store
 
-/** Rückfrage in der Leiste oben, bevor die geöffnete Einkaufsliste oder das Rezept gelöscht wird. */
+/** Rückfrage in der Leiste oben, bevor die geöffnete Einkaufsliste oder Zutatenliste gelöscht wird. */
 @Composable
 fun DeleteConfirmation(
     confirmDescription: String,

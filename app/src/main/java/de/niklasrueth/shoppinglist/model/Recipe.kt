@@ -2,6 +2,7 @@ package de.niklasrueth.shoppinglist.model
 
 import java.util.UUID
 
+/** In der App heißt das „Zutatenliste“, im Code und in der Datenbank Recipe. */
 data class Recipe(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
@@ -18,8 +19,8 @@ private const val MIN_QUERY_LENGTH = 3
 private const val MAX_SUGGESTIONS = 3
 
 /**
- * Rezepte, deren Name den eingetippten Text enthält, ab drei Zeichen.
- * Namen, die so beginnen, stehen vorn, Rezepte ohne Zutaten werden übergangen.
+ * Zutatenlisten, deren Name den eingetippten Text enthält, ab drei Zeichen.
+ * Namen, die so beginnen, stehen vorn, Zutatenlisten ohne Zutaten werden übergangen.
  */
 fun List<Recipe>.suggestionsFor(query: String): List<Recipe> {
     val text = query.trim()
