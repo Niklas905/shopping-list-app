@@ -5,29 +5,23 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.SeasonalDesigns
 import de.niklasrueth.shoppinglist.model.ThemeMode
+import de.niklasrueth.shoppinglist.ui.components.ChoiceRow
 import de.niklasrueth.shoppinglist.ui.components.ListCard
 import de.niklasrueth.shoppinglist.ui.components.NavigationRow
 import de.niklasrueth.shoppinglist.ui.components.PageSurface
@@ -43,7 +37,9 @@ fun SettingsScreen(
     seasonalDesigns: SeasonalDesigns,
     onSeasonalDesignsChange: (SeasonalDesigns) -> Unit,
     storeCount: Int,
+    dateExample: String,
     onOpenStores: () -> Unit,
+    onOpenDateStyles: () -> Unit,
     onOpenSeasons: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -70,6 +66,12 @@ fun SettingsScreen(
                     value = if (storeCount == 0) "Keine" else storeCount.toString(),
                     onClick = onOpenStores,
                 )
+                RowDivider()
+                NavigationRow(
+                    title = "Datumsformat",
+                    value = dateExample,
+                    onClick = onOpenDateStyles,
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -77,8 +79,8 @@ fun SettingsScreen(
             ListCard(modifier = Modifier.selectableGroup()) {
                 ThemeMode.entries.forEachIndexed { index, mode ->
                     if (index > 0) RowDivider()
-                    ThemeModeRow(
-                        mode = mode,
+                    ChoiceRow(
+                        title = mode.label,
                         isSelected = mode == themeMode,
                         onClick = { onThemeModeChange(mode) },
                     )
@@ -120,35 +122,6 @@ private fun SectionTitle(text: String) {
     )
 }
 
-@Composable
-private fun ThemeModeRow(
-    mode: ThemeMode,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 54.dp)
-            .padding(horizontal = 16.dp),
-    ) {
-        Text(
-            text = mode.label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f),
-        )
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
 @Preview
 @Composable
 private fun SettingsScreenPreview() {
@@ -159,7 +132,9 @@ private fun SettingsScreenPreview() {
             seasonalDesigns = SeasonalDesigns(),
             onSeasonalDesignsChange = {},
             storeCount = 3,
+            dateExample = "16.12.2026",
             onOpenStores = {},
+            onOpenDateStyles = {},
             onOpenSeasons = {},
             onBack = {},
         )

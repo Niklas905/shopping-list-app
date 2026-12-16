@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "de.niklasrueth.shoppinglist"
-        minSdk = 35
-        targetSdk = 36
+        minSdk = 26
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 

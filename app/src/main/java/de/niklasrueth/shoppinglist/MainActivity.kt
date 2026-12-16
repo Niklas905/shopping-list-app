@@ -2,6 +2,7 @@ package de.niklasrueth.shoppinglist
 
 import android.app.UiModeManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -35,6 +36,8 @@ import de.niklasrueth.shoppinglist.ui.RecipesState
 import de.niklasrueth.shoppinglist.ui.StoresState
 import de.niklasrueth.shoppinglist.ui.WriteQueue
 import de.niklasrueth.shoppinglist.ui.components.PageSurface
+import de.niklasrueth.shoppinglist.ui.rememberDateFormatter
+import de.niklasrueth.shoppinglist.ui.screen.DateStyleScreen
 import de.niklasrueth.shoppinglist.ui.screen.HomeScreen
 import de.niklasrueth.shoppinglist.ui.screen.RecipesScreen
 import de.niklasrueth.shoppinglist.ui.screen.SeasonsScreen
@@ -61,12 +64,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var themeMode by remember { mutableStateOf(settings.themeMode) }
+            var dateStyle by remember { mutableStateOf(settings.dateStyle) }
             var seasonalDesigns by remember { mutableStateOf(settings.seasonalDesigns) }
             var today by remember { mutableStateOf(LocalDate.now()) }
             var showSettings by rememberSaveable { mutableStateOf(false) }
             var showRecipes by rememberSaveable { mutableStateOf(false) }
             var showStores by rememberSaveable { mutableStateOf(false) }
             var showSeasons by rememberSaveable { mutableStateOf(false) }
+            var showDateStyles by rememberSaveable { mutableStateOf(false) }
             var storeSetup by remember {
                 mutableStateOf(if (settings.isStoreSetupDone) StoreSetup.DONE else StoreSetup.CHECKING)
             }
@@ -76,6 +81,7 @@ class MainActivity : ComponentActivity() {
                 settings.seasonalDesigns = designs
             }
 
+            val dateFormatter = rememberDateFormatter(dateStyle)
             val isDark = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -106,6 +112,7 @@ class MainActivity : ComponentActivity() {
                     // HomeScreen bleibt darunter bestehen, damit sein Zustand nicht verloren geht
                     HomeScreen(
                         lists = listsState,
+                        dateFormatter = dateFormatter,
                         recipes = recipesState.recipes,
                         stores = storesState.stores,
                         selectedStore = storesState.selected,
@@ -133,7 +140,9 @@ class MainActivity : ComponentActivity() {
                             seasonalDesigns = seasonalDesigns,
                             onSeasonalDesignsChange = { updateSeasonalDesigns(it) },
                             storeCount = storesState.stores.size,
+                            dateExample = today.format(dateFormatter),
                             onOpenStores = { showStores = true },
+                            onOpenDateStyles = { showDateStyles = true },
                             onOpenSeasons = { showSeasons = true },
                             onBack = { showSettings = false },
                         )
@@ -145,6 +154,17 @@ class MainActivity : ComponentActivity() {
                             onUpdate = { old, new -> storesState.update(old, new) },
                             onDelete = { storesState.delete(it) },
                             onBack = { showStores = false },
+                        )
+                    }
+                    SlideInPage(visible = showDateStyles) {
+                        DateStyleScreen(
+                            selected = dateStyle,
+                            today = today,
+                            onSelect = {
+                                dateStyle = it
+                                settings.dateStyle = it
+                            },
+                            onBack = { showDateStyles = false },
                         )
                     }
                     SlideInPage(visible = showSeasons) {
@@ -177,8 +197,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Teilt Android den Modus mit, damit schon das Startfenster die richtige Farbe hat. */
+    /** Teilt Android den Modus mit, damit schon das Startfenster die richtige Farbe hat. Möglich ab Android 12. */
     private fun applyNightMode(themeMode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         getSystemService(UiModeManager::class.java).setApplicationNightMode(
             when (themeMode) {
                 ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO

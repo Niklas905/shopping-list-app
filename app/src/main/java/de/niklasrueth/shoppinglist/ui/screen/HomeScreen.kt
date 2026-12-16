@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
+import de.niklasrueth.shoppinglist.model.DateStyle
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
 import de.niklasrueth.shoppinglist.model.Season
@@ -91,9 +92,11 @@ import de.niklasrueth.shoppinglist.ui.components.InputBox
 import de.niklasrueth.shoppinglist.ui.components.InputBoxTopPadding
 import de.niklasrueth.shoppinglist.ui.components.RecipeIcon
 import de.niklasrueth.shoppinglist.ui.components.StoreCategoryCard
+import de.niklasrueth.shoppinglist.ui.rememberDateFormatter
 import de.niklasrueth.shoppinglist.ui.seasons.PrideMenuIcon
 import de.niklasrueth.shoppinglist.ui.seasons.SeasonalBackground
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
 
 /** Was die Leiste oben gerade zeigt. */
@@ -147,6 +150,7 @@ private val ArchiveIconVector: ImageVector
 @Composable
 fun HomeScreen(
     lists: ListsState,
+    dateFormatter: DateTimeFormatter,
     recipes: List<Recipe> = emptyList(),
     stores: List<Store> = emptyList(),
     selectedStore: Store? = null,
@@ -160,6 +164,7 @@ fun HomeScreen(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val currentList = lists.current
+    val currentTitle = currentList?.title(dateFormatter)
     val shoppingItems = lists.items
     var newItemText by remember { mutableStateOf("") }
     var titleMode by remember { mutableStateOf(TitleMode.SHOW) }
@@ -206,7 +211,7 @@ fun HomeScreen(
                     }
                     items(items = lists.activeLists, key = { list -> list.id }) { list ->
                         DrawerItem(
-                            label = list.name,
+                            label = list.title(dateFormatter),
                             icon = Icons.Default.ShoppingCart,
                             isSelected = list.id == currentList?.id,
                             onClick = { handleSelectList(list) },
@@ -219,7 +224,7 @@ fun HomeScreen(
                     }
                     items(items = lists.archivedLists, key = { list -> list.id }) { list ->
                         DrawerItem(
-                            label = list.name,
+                            label = list.title(dateFormatter),
                             icon = ArchiveIconVector,
                             isSelected = list.id == currentList?.id,
                             onClick = { handleSelectList(list) },
@@ -406,12 +411,12 @@ fun HomeScreen(
                         )
                     } else {
                         EditableListTitle(
-                            name = currentList?.name ?: "Einkaufsliste",
+                            name = currentTitle ?: "Einkaufsliste",
                             isEditing = titleMode == TitleMode.RENAME && currentList != null,
                             onStartEditing = { if (currentList != null) titleMode = TitleMode.RENAME },
                             onFinishEditing = { newName ->
                                 titleMode = TitleMode.SHOW
-                                if (currentList != null && newName != null) {
+                                if (currentList != null && newName != null && newName != currentTitle) {
                                     lists.rename(currentList, newName)
                                 }
                             },
@@ -563,6 +568,9 @@ fun HomeScreenPreview() {
     val repository = ShoppingRepository(LocalContext.current)
     val scope = rememberCoroutineScope()
     EinkaufslisteTheme {
-        HomeScreen(lists = remember { ListsState(repository, WriteQueue(scope)) })
+        HomeScreen(
+            lists = remember { ListsState(repository, WriteQueue(scope)) },
+            dateFormatter = rememberDateFormatter(DateStyle.SYSTEM),
+        )
     }
 }
