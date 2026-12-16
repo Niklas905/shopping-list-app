@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,31 +75,14 @@ fun AddItemSection(
             }
         }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = 24.dp,
-                    end = 10.dp,
-                    top = if (stores.isEmpty()) 8.dp else 2.dp,
-                    bottom = if (stores.isEmpty()) 8.dp else 10.dp,
-                ),
+        InputRow(
+            value = newItemText,
+            onValueChange = onNewItemTextChange,
+            placeholder = "Neuer Eintrag",
+            onDone = onAddItem,
+            isBelowChips = stores.isNotEmpty(),
         ) {
-            InputTextField(
-                value = newItemText,
-                onValueChange = onNewItemTextChange,
-                placeholder = "Neuer Eintrag",
-                onDone = onAddItem,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            InputActionButton(
-                icon = Icons.Default.Add,
-                contentDescription = "Hinzufügen",
-                enabled = newItemText.isNotBlank(),
-                onClick = onAddItem,
-            )
+            AddButton(enabled = newItemText.isNotBlank(), onClick = onAddItem)
         }
     }
 }

@@ -1,14 +1,19 @@
 package de.niklasrueth.shoppinglist.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.FilledIconButton
@@ -27,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Schlichte, runde Box für alle Eingaben, gemeinsam für Einkaufsliste und Rezepte. */
@@ -49,13 +55,13 @@ internal fun InputBox(
 
 /** Rahmenloses Textfeld für die [InputBox]. */
 @Composable
-internal fun InputTextField(
+private fun InputTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
     onDone: () -> Unit,
+    capitalization: KeyboardCapitalization,
     modifier: Modifier = Modifier,
-    capitalization: KeyboardCapitalization = KeyboardCapitalization.Unspecified,
 ) {
     val colors = MaterialTheme.colorScheme
     BasicTextField(
@@ -85,9 +91,64 @@ internal fun InputTextField(
     )
 }
 
+/**
+ * Zeile mit Textfeld und den Aktionen rechts daneben.
+ *
+ * @param isBelowChips ob darüber schon eine Reihe mit Geschäften oder Farben steht
+ */
+@Composable
+internal fun InputRow(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    onDone: () -> Unit,
+    fieldModifier: Modifier = Modifier,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.Unspecified,
+    isBelowChips: Boolean = false,
+    startPadding: Dp = 24.dp,
+    endPadding: Dp = 10.dp,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(
+            start = startPadding,
+            end = endPadding,
+            top = if (isBelowChips) 2.dp else 8.dp,
+            bottom = if (isBelowChips) 10.dp else 8.dp,
+        ),
+    ) {
+        InputTextField(
+            value = value,
+            onValueChange = onValueChange,
+            placeholder = placeholder,
+            onDone = onDone,
+            capitalization = capitalization,
+            modifier = fieldModifier.weight(1f),
+        )
+        actions()
+    }
+}
+
+/** Plus zum Hinzufügen des eingetippten Textes. */
+@Composable
+internal fun AddButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    contentDescription: String = "Hinzufügen",
+) {
+    Spacer(modifier = Modifier.width(8.dp))
+    InputActionButton(
+        icon = Icons.Default.Add,
+        contentDescription = contentDescription,
+        enabled = enabled,
+        onClick = onClick,
+    )
+}
+
 /** Runde Hauptaktion des Eingabebereichs. */
 @Composable
-internal fun InputActionButton(
+private fun InputActionButton(
     icon: ImageVector,
     contentDescription: String,
     enabled: Boolean,

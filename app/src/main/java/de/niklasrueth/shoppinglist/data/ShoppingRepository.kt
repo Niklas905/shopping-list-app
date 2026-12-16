@@ -9,21 +9,13 @@ import de.niklasrueth.shoppinglist.model.Store
 class ShoppingRepository(context: Context) {
     private val dbHelper = ShoppingDatabaseHelper(context)
 
-    suspend fun getLists(): List<ShoppingList> {
-        val lists = dbHelper.getAllLists()
-        return if (lists.isEmpty()) {
-            val defaultList = ShoppingList()
-            dbHelper.insertList(defaultList)
-            listOf(defaultList)
-        } else {
-            lists
-        }
+    /** Alle Listen, die neueste zuerst. Gibt es noch keine, wird eine angelegt. */
+    suspend fun getLists(): List<ShoppingList> = dbHelper.getAllLists().ifEmpty {
+        listOf(ShoppingList().also { dbHelper.insertList(it) })
     }
 
-    suspend fun createActiveList(name: String): ShoppingList {
-        val newList = ShoppingList(name = name, isArchived = false)
-        dbHelper.insertList(newList)
-        return newList
+    suspend fun addList(shoppingList: ShoppingList) {
+        dbHelper.insertList(shoppingList)
     }
 
     suspend fun updateList(shoppingList: ShoppingList) {

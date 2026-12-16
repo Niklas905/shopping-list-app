@@ -8,21 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -30,21 +16,21 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.model.Store
-import de.niklasrueth.shoppinglist.ui.components.BackButton
+import de.niklasrueth.shoppinglist.ui.components.DeleteButton
 import de.niklasrueth.shoppinglist.ui.components.InputBox
 import de.niklasrueth.shoppinglist.ui.components.ListPage
+import de.niklasrueth.shoppinglist.ui.components.PageSurface
+import de.niklasrueth.shoppinglist.ui.components.PageTitle
 import de.niklasrueth.shoppinglist.ui.components.RemoveStoreConfirmation
 import de.niklasrueth.shoppinglist.ui.components.RowDivider
-import de.niklasrueth.shoppinglist.ui.components.StoreColorDot
 import de.niklasrueth.shoppinglist.ui.components.StoreForm
+import de.niklasrueth.shoppinglist.ui.components.StoreRow
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
 
 private const val ROW_ANIMATION_MILLIS = 240
@@ -75,20 +61,9 @@ fun StoresScreen(
 
     BackHandler(onBack = onBack)
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground,
-    ) {
+    PageSurface {
         ListPage(
-            header = {
-                BackButton(onClick = onBack)
-                Text(
-                    text = "Geschäfte",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            },
+            header = { PageTitle(text = "Geschäfte", onBack = onBack) },
             itemCount = stores.size,
             emptyText = "Noch keine Geschäfte.\nDie Einkaufsliste funktioniert auch ohne.",
             addedCount = addedCount,
@@ -126,9 +101,13 @@ fun StoresScreen(
                         when (mode) {
                             RowMode.SHOW -> StoreRow(
                                 store = store,
-                                onEdit = { setMode(store, RowMode.EDIT) },
-                                onDelete = { setMode(store, RowMode.CONFIRM_DELETE) },
-                            )
+                                modifier = Modifier.clickable(onClickLabel = "Bearbeiten") { setMode(store, RowMode.EDIT) },
+                            ) {
+                                DeleteButton(
+                                    contentDescription = "${store.name} löschen",
+                                    onClick = { setMode(store, RowMode.CONFIRM_DELETE) },
+                                )
+                            }
 
                             RowMode.EDIT -> StoreForm(
                                 store = store,
@@ -153,41 +132,6 @@ fun StoresScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun StoreRow(
-    store: Store,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = "Bearbeiten", onClick = onEdit)
-            .heightIn(min = 54.dp)
-            .padding(start = 16.dp, end = 6.dp),
-    ) {
-        StoreColorDot(color = store.color, size = 12.dp)
-        Spacer(modifier = Modifier.width(14.dp))
-        Text(
-            text = store.name,
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = 12.dp),
-        )
-        IconButton(onClick = onDelete) {
-            Icon(
-                imageVector = Icons.Default.Delete,
-                contentDescription = "${store.name} löschen",
-                tint = MaterialTheme.colorScheme.error,
-            )
         }
     }
 }

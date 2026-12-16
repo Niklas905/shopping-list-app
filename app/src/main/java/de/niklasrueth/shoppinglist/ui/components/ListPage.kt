@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,10 +26,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Gemeinsamer Aufbau von Rezepten und Geschäften: Kopfzeile, scrollende Karte und Eingabe unten.
+ * Gemeinsamer Aufbau der Unterseiten: Kopfzeile, scrollende Karte und, falls nötig, Eingabe unten.
  *
  * @param addedCount Zahl der hier hinzugefügten Zeilen; steigt sie, wird die neue Zeile gezeigt
  */
@@ -36,10 +38,10 @@ import androidx.compose.ui.unit.dp
 internal fun ListPage(
     header: @Composable RowScope.() -> Unit,
     itemCount: Int,
-    emptyText: String,
-    addedCount: Int,
-    input: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    emptyText: String = "",
+    addedCount: Int = 0,
+    input: @Composable () -> Unit = {},
     intro: String? = null,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
@@ -88,15 +90,50 @@ internal fun ListPage(
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
                         )
                     }
-                    Surface(shape = RoundedCornerShape(22.dp), color = colors.surface) {
-                        Column(content = rows)
-                    }
+                    ListCard(content = rows)
                 }
             }
         }
 
         input()
     }
+}
+
+/** Deckender Hintergrund für Seiten, die über der Einkaufsliste liegen. */
+@Composable
+internal fun PageSurface(content: @Composable () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        content = content,
+    )
+}
+
+/** Abgerundete Karte, in der die Zeilen einer Liste untereinander stehen. */
+@Composable
+internal fun ListCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(content = content)
+    }
+}
+
+/** Zurück-Pfeil und Titel einer Seite. */
+@Composable
+internal fun PageTitle(text: String, onBack: () -> Unit) {
+    BackButton(onClick = onBack)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(start = 4.dp),
+    )
 }
 
 @Composable
@@ -110,9 +147,20 @@ internal fun BackButton(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun RowDivider() {
+internal fun DeleteButton(contentDescription: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
+internal fun RowDivider(startPadding: Dp = 16.dp) {
     HorizontalDivider(
-        modifier = Modifier.padding(start = 16.dp),
+        modifier = Modifier.padding(start = startPadding),
         thickness = 0.5.dp,
     )
 }

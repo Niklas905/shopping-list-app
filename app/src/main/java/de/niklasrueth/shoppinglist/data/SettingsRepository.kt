@@ -2,6 +2,8 @@ package de.niklasrueth.shoppinglist.data
 
 import android.content.Context
 import androidx.core.content.edit
+import de.niklasrueth.shoppinglist.model.Season
+import de.niklasrueth.shoppinglist.model.SeasonalDesigns
 import de.niklasrueth.shoppinglist.model.ThemeMode
 
 class SettingsRepository(context: Context) {
@@ -19,7 +21,21 @@ class SettingsRepository(context: Context) {
         get() = preferences.getBoolean(KEY_STORE_SETUP_DONE, false)
         set(value) = preferences.edit { putBoolean(KEY_STORE_SETUP_DONE, value) }
 
+    /** Alles ist an, bis es abgeschaltet wird. Das gilt auch für Saisons, die erst später dazukommen. */
+    var seasonalDesigns: SeasonalDesigns
+        get() = SeasonalDesigns(
+            isEnabled = preferences.getBoolean(KEY_SEASONAL_DESIGNS, true),
+            seasons = Season.entries.filter { preferences.getBoolean(it.key, true) }.toSet(),
+        )
+        set(value) = preferences.edit {
+            putBoolean(KEY_SEASONAL_DESIGNS, value.isEnabled)
+            Season.entries.forEach { putBoolean(it.key, it in value.seasons) }
+        }
+
+    private val Season.key get() = "season_${name.lowercase()}"
+
     private companion object {
+        const val KEY_SEASONAL_DESIGNS = "seasonal_designs"
         const val KEY_STORE_SETUP_DONE = "store_setup_done"
         const val KEY_THEME_MODE = "theme_mode"
     }

@@ -3,11 +3,7 @@ package de.niklasrueth.shoppinglist.ui.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,26 +57,10 @@ fun RemoveStoreConfirmation(
     store: Store,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onCancel)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .padding(start = 16.dp, end = 6.dp),
-    ) {
-        StoreColorDot(color = store.color, size = 12.dp)
-        Spacer(modifier = Modifier.width(14.dp))
-        Text(
-            text = "${store.name} löschen?",
-            style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+    StoreRow(store = store, text = "${store.name} löschen?") {
         ConfirmActions(
             cancelDescription = "Löschen abbrechen",
             confirmDescription = "Geschäft löschen",

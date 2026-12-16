@@ -13,19 +13,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,13 +39,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
+import de.niklasrueth.shoppinglist.ui.components.AddButton
 import de.niklasrueth.shoppinglist.ui.components.BackButton
+import de.niklasrueth.shoppinglist.ui.components.DeleteButton
 import de.niklasrueth.shoppinglist.ui.components.DeleteConfirmation
 import de.niklasrueth.shoppinglist.ui.components.EditableListTitle
-import de.niklasrueth.shoppinglist.ui.components.InputActionButton
 import de.niklasrueth.shoppinglist.ui.components.InputBox
-import de.niklasrueth.shoppinglist.ui.components.InputTextField
+import de.niklasrueth.shoppinglist.ui.components.InputRow
 import de.niklasrueth.shoppinglist.ui.components.ListPage
+import de.niklasrueth.shoppinglist.ui.components.PageSurface
+import de.niklasrueth.shoppinglist.ui.components.PageTitle
 import de.niklasrueth.shoppinglist.ui.components.QuantityStepper
 import de.niklasrueth.shoppinglist.ui.components.RowDivider
 import de.niklasrueth.shoppinglist.ui.components.ingredientCountText
@@ -72,11 +68,7 @@ fun RecipesScreen(
     // Ein gerade angelegtes Rezept soll sofort Zutaten annehmen
     var newRecipeId by remember { mutableStateOf<String?>(null) }
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground,
-    ) {
+    PageSurface {
         AnimatedContent(
             targetState = recipes.find { it.id == openRecipeId },
             contentKey = { it?.id },
@@ -133,14 +125,7 @@ private fun RecipeOverview(
     BackHandler(onBack = onBack)
 
     RecipePage(
-        header = {
-            BackButton(onClick = onBack)
-            Text(
-                text = "Rezepte",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        },
+        header = { PageTitle(text = "Rezepte", onBack = onBack) },
         itemCount = recipes.size,
         emptyText = "Noch keine Rezepte.",
         inputPlaceholder = "Neues Rezept",
@@ -218,18 +203,13 @@ private fun RecipeEditor(
                     fieldDescription = "Name des Rezepts",
                 )
                 if (!isRenaming) {
-                    IconButton(
+                    DeleteButton(
+                        contentDescription = "Rezept löschen",
                         onClick = {
                             focusManager.clearFocus()
                             isConfirmingDelete = true
                         },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = "Rezept löschen",
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                    )
                 }
             }
         },
@@ -310,27 +290,15 @@ private fun RecipePage(
         addedCount = submitCount,
         input = {
             InputBox {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 24.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+                InputRow(
+                    value = text,
+                    onValueChange = { text = it },
+                    placeholder = inputPlaceholder,
+                    onDone = { submit() },
+                    fieldModifier = Modifier.focusRequester(focusRequester),
+                    capitalization = KeyboardCapitalization.Sentences,
                 ) {
-                    InputTextField(
-                        value = text,
-                        onValueChange = { text = it },
-                        placeholder = inputPlaceholder,
-                        onDone = { submit() },
-                        capitalization = KeyboardCapitalization.Sentences,
-                        modifier = Modifier
-                            .weight(1f)
-                            .focusRequester(focusRequester),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    InputActionButton(
-                        icon = Icons.Default.Add,
-                        contentDescription = "Hinzufügen",
-                        enabled = text.isNotBlank(),
-                        onClick = { submit() },
-                    )
+                    AddButton(enabled = text.isNotBlank(), onClick = { submit() })
                 }
             }
         },

@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,27 +66,16 @@ fun StoreCategoryCard(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surface,
-            ) {
-                Column {
-                    items.forEachIndexed { index, item ->
-                        key(item.id) {
-                            if (index > 0) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = if (isReadOnly) 16.dp else 52.dp),
-                                    thickness = 0.5.dp,
-                                )
-                            }
-                            ShoppingItemRow(
-                                item = item,
-                                isReadOnly = isReadOnly,
-                                onToggleChecked = { onToggleChecked(item) },
-                                onQuantityChange = { newQty -> onQuantityChange(item, newQty) },
-                            )
-                        }
+            ListCard {
+                items.forEachIndexed { index, item ->
+                    key(item.id) {
+                        if (index > 0) RowDivider(startPadding = if (isReadOnly) 16.dp else 52.dp)
+                        ShoppingItemRow(
+                            item = item,
+                            isReadOnly = isReadOnly,
+                            onToggleChecked = { onToggleChecked(item) },
+                            onQuantityChange = { newQty -> onQuantityChange(item, newQty) },
+                        )
                     }
                 }
             }

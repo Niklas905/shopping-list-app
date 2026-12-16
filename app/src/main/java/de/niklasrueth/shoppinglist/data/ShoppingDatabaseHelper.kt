@@ -2,6 +2,8 @@ package de.niklasrueth.shoppinglist.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
+import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.core.database.sqlite.transaction
@@ -56,17 +58,9 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        val createListsTable = """
-            CREATE TABLE $TABLE_LISTS (
-                $COLUMN_LIST_ID TEXT PRIMARY KEY,
-                $COLUMN_LIST_NAME TEXT NOT NULL,
-                $COLUMN_LIST_CREATED_AT INTEGER NOT NULL,
-                $COLUMN_LIST_IS_ARCHIVED INTEGER NOT NULL
-            )
-        """.trimIndent()
-        db.execSQL(createListsTable)
-
-        val createItemsTable = """
+        createListsTable(db)
+        db.execSQL(
+            """
             CREATE TABLE $TABLE_ITEMS (
                 $COLUMN_ID TEXT PRIMARY KEY,
                 $COLUMN_ITEM_LIST_ID TEXT NOT NULL,
@@ -75,28 +69,34 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.NO_STORE}',
                 $COLUMN_IS_CHECKED INTEGER NOT NULL
             )
-        """.trimIndent()
-        db.execSQL(createItemsTable)
+            """.trimIndent(),
+        )
+        createStoresTable(db)
+        createRecipeTables(db)
+    }
 
-        val createStoresTable = """
-            CREATE TABLE $TABLE_STORES (
+    private fun createListsTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_LISTS (
+                $COLUMN_LIST_ID TEXT PRIMARY KEY,
+                $COLUMN_LIST_NAME TEXT NOT NULL,
+                $COLUMN_LIST_CREATED_AT INTEGER NOT NULL,
+                $COLUMN_LIST_IS_ARCHIVED INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+    }
+
+    private fun createStoresTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_STORES (
                 $COLUMN_STORE_NAME TEXT PRIMARY KEY,
                 $COLUMN_STORE_COLOR TEXT NOT NULL DEFAULT '#009688'
             )
-        """.trimIndent()
-        db.execSQL(createStoresTable)
-
-        // Erste aktive Liste anlegen
-        val defaultList = ShoppingList()
-        val listValues = ContentValues().apply {
-            put(COLUMN_LIST_ID, defaultList.id)
-            put(COLUMN_LIST_NAME, defaultList.name)
-            put(COLUMN_LIST_CREATED_AT, defaultList.createdAt)
-            put(COLUMN_LIST_IS_ARCHIVED, 0)
-        }
-        db.insert(TABLE_LISTS, null, listValues)
-
-        createRecipeTables(db)
+            """.trimIndent(),
+        )
     }
 
     private fun createRecipeTables(db: SQLiteDatabase) {
@@ -123,80 +123,31 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
-            db.execSQL("ALTER TABLE $TABLE_ITEMS ADD COLUMN $COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.NO_STORE}'")
+            addColumn(db, TABLE_ITEMS, "$COLUMN_STORE TEXT NOT NULL DEFAULT '${StoreConfig.NO_STORE}'")
         }
         if (oldVersion < 3) {
-            val createStoresTable = """
-                CREATE TABLE IF NOT EXISTS $TABLE_STORES (
-                    $COLUMN_STORE_NAME TEXT PRIMARY KEY,
-                    $COLUMN_STORE_COLOR TEXT NOT NULL DEFAULT '#009688'
-                )
-            """.trimIndent()
-            db.execSQL(createStoresTable)
-
-            StoreConfig.INITIAL_STORES.forEach { store ->
-                val values = ContentValues().apply {
-                    put(COLUMN_STORE_NAME, store.name)
-                    put(COLUMN_STORE_COLOR, store.colorHex)
-                }
-                db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_IGNORE)
-            }
+            createStoresTable(db)
         }
         if (oldVersion < 4) {
-            val createListsTable = """
-                CREATE TABLE IF NOT EXISTS $TABLE_LISTS (
-                    $COLUMN_LIST_ID TEXT PRIMARY KEY,
-                    $COLUMN_LIST_NAME TEXT NOT NULL,
-                    $COLUMN_LIST_CREATED_AT INTEGER NOT NULL,
-                    $COLUMN_LIST_IS_ARCHIVED INTEGER NOT NULL
-                )
-            """.trimIndent()
-            db.execSQL(createListsTable)
+            createListsTable(db)
+            addColumn(db, TABLE_ITEMS, "$COLUMN_ITEM_LIST_ID TEXT NOT NULL DEFAULT ''")
 
-            try {
-                db.execSQL("ALTER TABLE $TABLE_ITEMS ADD COLUMN $COLUMN_ITEM_LIST_ID TEXT NOT NULL DEFAULT ''")
-            } catch (e: Exception) {
-                // Spalte existiert bereits
-            }
-
-            val cursor = db.query(TABLE_LISTS, arrayOf(COLUMN_LIST_ID), null, null, null, null, null)
-            val hasLists = cursor.use { it.moveToFirst() }
+            val hasLists = db.query(TABLE_LISTS, arrayOf(COLUMN_LIST_ID), null, null, null, null, null)
+                .use { it.moveToFirst() }
             if (!hasLists) {
                 val defaultList = ShoppingList()
-                val listValues = ContentValues().apply {
-                    put(COLUMN_LIST_ID, defaultList.id)
-                    put(COLUMN_LIST_NAME, defaultList.name)
-                    put(COLUMN_LIST_CREATED_AT, defaultList.createdAt)
-                    put(COLUMN_LIST_IS_ARCHIVED, 0)
-                }
-                db.insert(TABLE_LISTS, null, listValues)
-
-                val itemValues = ContentValues().apply {
-                    put(COLUMN_ITEM_LIST_ID, defaultList.id)
-                }
+                db.insert(TABLE_LISTS, null, defaultList.toValues())
+                val itemValues = ContentValues().apply { put(COLUMN_ITEM_LIST_ID, defaultList.id) }
                 db.update(TABLE_ITEMS, itemValues, "$COLUMN_ITEM_LIST_ID = ''", null)
             }
         }
         if (oldVersion < 5) {
-            try {
-                db.execSQL("ALTER TABLE $TABLE_ITEMS ADD COLUMN $COLUMN_QUANTITY INTEGER NOT NULL DEFAULT 1")
-            } catch (e: Exception) {
-                // Spalte existiert bereits
-            }
+            addColumn(db, TABLE_ITEMS, "$COLUMN_QUANTITY INTEGER NOT NULL DEFAULT 1")
         }
         if (oldVersion < 6) {
-            try {
-                db.execSQL("ALTER TABLE $TABLE_STORES ADD COLUMN $COLUMN_STORE_COLOR TEXT NOT NULL DEFAULT '#009688'")
-            } catch (e: Exception) {
-                // Spalte existiert bereits
-            }
-
+            addColumn(db, TABLE_STORES, "$COLUMN_STORE_COLOR TEXT NOT NULL DEFAULT '#009688'")
             StoreConfig.INITIAL_STORES.forEach { store ->
-                val values = ContentValues().apply {
-                    put(COLUMN_STORE_NAME, store.name)
-                    put(COLUMN_STORE_COLOR, store.colorHex)
-                }
-                db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+                db.insertWithOnConflict(TABLE_STORES, null, store.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
             }
         }
         if (oldVersion < 7) {
@@ -204,200 +155,95 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
         }
     }
 
-    suspend fun getAllLists(): List<ShoppingList> = withContext(Dispatchers.IO) {
-        val list = mutableListOf<ShoppingList>()
-        val db = readableDatabase
-        val cursor = db.query(
-            TABLE_LISTS,
-            arrayOf(COLUMN_LIST_ID, COLUMN_LIST_NAME, COLUMN_LIST_CREATED_AT, COLUMN_LIST_IS_ARCHIVED),
-            null,
-            null,
-            null,
-            null,
-            "$COLUMN_LIST_CREATED_AT DESC",
-        )
-
-        cursor.use { c ->
-            val idIndex = c.getColumnIndexOrThrow(COLUMN_LIST_ID)
-            val nameIndex = c.getColumnIndexOrThrow(COLUMN_LIST_NAME)
-            val createdAtIndex = c.getColumnIndexOrThrow(COLUMN_LIST_CREATED_AT)
-            val isArchivedIndex = c.getColumnIndexOrThrow(COLUMN_LIST_IS_ARCHIVED)
-
-            while (c.moveToNext()) {
-                val id = c.getString(idIndex)
-                val name = c.getString(nameIndex)
-                val createdAt = c.getLong(createdAtIndex)
-                val isArchived = c.getInt(isArchivedIndex) == 1
-                list.add(ShoppingList(id = id, name = name, createdAt = createdAt, isArchived = isArchived))
-            }
+    private fun addColumn(db: SQLiteDatabase, table: String, definition: String) {
+        try {
+            db.execSQL("ALTER TABLE $table ADD COLUMN $definition")
+        } catch (_: SQLException) {
+            // Spalte existiert bereits
         }
-        list
+    }
+
+    suspend fun getAllLists(): List<ShoppingList> = withContext(Dispatchers.IO) {
+        readableDatabase.readAll(
+            table = TABLE_LISTS,
+            columns = arrayOf(COLUMN_LIST_ID, COLUMN_LIST_NAME, COLUMN_LIST_CREATED_AT, COLUMN_LIST_IS_ARCHIVED),
+            orderBy = "$COLUMN_LIST_CREATED_AT DESC",
+        ) {
+            ShoppingList(
+                id = it.getString(0),
+                name = it.getString(1),
+                createdAt = it.getLong(2),
+                isArchived = it.getInt(3) == 1,
+            )
+        }
     }
 
     suspend fun insertList(shoppingList: ShoppingList) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_LIST_ID, shoppingList.id)
-            put(COLUMN_LIST_NAME, shoppingList.name)
-            put(COLUMN_LIST_CREATED_AT, shoppingList.createdAt)
-            put(COLUMN_LIST_IS_ARCHIVED, if (shoppingList.isArchived) 1 else 0)
-        }
-        db.insert(TABLE_LISTS, null, values)
+        writableDatabase.insert(TABLE_LISTS, null, shoppingList.toValues())
     }
 
     suspend fun updateList(shoppingList: ShoppingList) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_LIST_NAME, shoppingList.name)
-            put(COLUMN_LIST_CREATED_AT, shoppingList.createdAt)
-            put(COLUMN_LIST_IS_ARCHIVED, if (shoppingList.isArchived) 1 else 0)
-        }
-        db.update(
+        writableDatabase.update(
             TABLE_LISTS,
-            values,
+            shoppingList.toValues(),
             "$COLUMN_LIST_ID = ?",
             arrayOf(shoppingList.id),
         )
     }
 
     suspend fun deleteList(listId: String) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        db.delete(
-            TABLE_LISTS,
-            "$COLUMN_LIST_ID = ?",
-            arrayOf(listId),
-        )
-        db.delete(
-            TABLE_ITEMS,
-            "$COLUMN_ITEM_LIST_ID = ?",
-            arrayOf(listId),
-        )
+        writableDatabase.transaction {
+            delete(TABLE_LISTS, "$COLUMN_LIST_ID = ?", arrayOf(listId))
+            delete(TABLE_ITEMS, "$COLUMN_ITEM_LIST_ID = ?", arrayOf(listId))
+        }
     }
 
     suspend fun getItemsForList(listId: String): List<ShoppingItem> = withContext(Dispatchers.IO) {
-        val itemList = mutableListOf<ShoppingItem>()
-        val db = readableDatabase
-        val cursor = db.query(
-            TABLE_ITEMS,
-            arrayOf(COLUMN_ID, COLUMN_ITEM_LIST_ID, COLUMN_NAME, COLUMN_QUANTITY, COLUMN_STORE, COLUMN_IS_CHECKED),
-            "$COLUMN_ITEM_LIST_ID = ?",
-            arrayOf(listId),
-            null,
-            null,
-            null,
-        )
-
-        cursor.use { c ->
-            val idIndex = c.getColumnIndexOrThrow(COLUMN_ID)
-            val listIdIndex = c.getColumnIndexOrThrow(COLUMN_ITEM_LIST_ID)
-            val nameIndex = c.getColumnIndexOrThrow(COLUMN_NAME)
-            val quantityIndex = c.getColumnIndexOrThrow(COLUMN_QUANTITY)
-            val storeIndex = c.getColumnIndexOrThrow(COLUMN_STORE)
-            val isCheckedIndex = c.getColumnIndexOrThrow(COLUMN_IS_CHECKED)
-
-            while (c.moveToNext()) {
-                val id = c.getString(idIndex)
-                val itemListId = c.getString(listIdIndex)
-                val name = c.getString(nameIndex)
-                val quantity = c.getInt(quantityIndex)
-                val store = c.getString(storeIndex)
-                val isChecked = c.getInt(isCheckedIndex) == 1
-                itemList.add(
-                    ShoppingItem(
-                        id = id,
-                        listId = itemListId,
-                        name = name,
-                        quantity = quantity,
-                        store = store,
-                        isChecked = isChecked,
-                    )
-                )
-            }
+        readableDatabase.readAll(
+            table = TABLE_ITEMS,
+            columns = arrayOf(COLUMN_ID, COLUMN_NAME, COLUMN_QUANTITY, COLUMN_STORE, COLUMN_IS_CHECKED),
+            selection = "$COLUMN_ITEM_LIST_ID = ?",
+            selectionArgs = arrayOf(listId),
+        ) {
+            ShoppingItem(
+                id = it.getString(0),
+                listId = listId,
+                name = it.getString(1),
+                quantity = it.getInt(2),
+                store = it.getString(3),
+                isChecked = it.getInt(4) == 1,
+            )
         }
-        itemList
     }
 
     suspend fun insertItem(item: ShoppingItem) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_ID, item.id)
-            put(COLUMN_ITEM_LIST_ID, item.listId)
-            put(COLUMN_NAME, item.name)
-            put(COLUMN_QUANTITY, item.quantity)
-            put(COLUMN_STORE, item.store)
-            put(COLUMN_IS_CHECKED, if (item.isChecked) 1 else 0)
-        }
-        db.insert(TABLE_ITEMS, null, values)
+        writableDatabase.insert(TABLE_ITEMS, null, item.toValues())
     }
 
     suspend fun updateItem(item: ShoppingItem) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_NAME, item.name)
-            put(COLUMN_QUANTITY, item.quantity)
-            put(COLUMN_STORE, item.store)
-            put(COLUMN_IS_CHECKED, if (item.isChecked) 1 else 0)
-        }
-        db.update(
-            TABLE_ITEMS,
-            values,
-            "$COLUMN_ID = ?",
-            arrayOf(item.id),
-        )
+        writableDatabase.update(TABLE_ITEMS, item.toValues(), "$COLUMN_ID = ?", arrayOf(item.id))
     }
 
     suspend fun deleteItem(id: String) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        db.delete(
-            TABLE_ITEMS,
-            "$COLUMN_ID = ?",
-            arrayOf(id),
-        )
+        writableDatabase.delete(TABLE_ITEMS, "$COLUMN_ID = ?", arrayOf(id))
     }
 
     suspend fun getAllStores(): List<Store> = withContext(Dispatchers.IO) {
-        val storeList = mutableListOf<Store>()
-        val db = readableDatabase
-        val cursor = db.query(
-            TABLE_STORES,
-            arrayOf(COLUMN_STORE_NAME, COLUMN_STORE_COLOR),
-            null,
-            null,
-            null,
-            null,
-            "rowid",
-        )
-
-        cursor.use { c ->
-            val nameIndex = c.getColumnIndexOrThrow(COLUMN_STORE_NAME)
-            val colorIndex = c.getColumnIndexOrThrow(COLUMN_STORE_COLOR)
-            while (c.moveToNext()) {
-                val name = c.getString(nameIndex)
-                val color = c.getString(colorIndex)
-                storeList.add(Store(name = name, colorHex = color))
-            }
-        }
-
-        storeList
+        readableDatabase.readAll(
+            table = TABLE_STORES,
+            columns = arrayOf(COLUMN_STORE_NAME, COLUMN_STORE_COLOR),
+            orderBy = "rowid",
+        ) { Store(name = it.getString(0), colorHex = it.getString(1)) }
     }
 
     suspend fun insertStore(store: Store) = withContext(Dispatchers.IO) {
-        val db = writableDatabase
-        val values = ContentValues().apply {
-            put(COLUMN_STORE_NAME, store.name)
-            put(COLUMN_STORE_COLOR, store.colorHex)
-        }
-        db.insertWithOnConflict(TABLE_STORES, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        writableDatabase.insertWithOnConflict(TABLE_STORES, null, store.toValues(), SQLiteDatabase.CONFLICT_REPLACE)
     }
 
     /** Ändert Name und Farbe. Die Einträge des Geschäfts ziehen in allen Listen mit um. */
     suspend fun updateStore(oldName: String, store: Store) = withContext(Dispatchers.IO) {
         writableDatabase.transaction {
-            val storeValues = ContentValues().apply {
-                put(COLUMN_STORE_NAME, store.name)
-                put(COLUMN_STORE_COLOR, store.colorHex)
-            }
-            update(TABLE_STORES, storeValues, "$COLUMN_STORE_NAME = ?", arrayOf(oldName))
+            update(TABLE_STORES, store.toValues(), "$COLUMN_STORE_NAME = ?", arrayOf(oldName))
             moveItems(this, from = oldName, to = store.name)
         }
     }
@@ -417,43 +263,23 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     suspend fun getAllRecipes(): List<Recipe> = withContext(Dispatchers.IO) {
         val db = readableDatabase
-        val ingredients = mutableMapOf<String, MutableList<RecipeIngredient>>()
-        db.query(
-            TABLE_INGREDIENTS,
-            arrayOf(
-                COLUMN_INGREDIENT_ID,
+        val ingredients = db.readAll(
+            table = TABLE_INGREDIENTS,
+            columns = arrayOf(
                 COLUMN_INGREDIENT_RECIPE_ID,
+                COLUMN_INGREDIENT_ID,
                 COLUMN_INGREDIENT_NAME,
                 COLUMN_INGREDIENT_QUANTITY,
             ),
-            null,
-            null,
-            null,
-            null,
-            COLUMN_INGREDIENT_POSITION,
-        ).use { c ->
-            while (c.moveToNext()) {
-                ingredients.getOrPut(c.getString(1)) { mutableListOf() } +=
-                    RecipeIngredient(id = c.getString(0), name = c.getString(2), quantity = c.getInt(3))
-            }
-        }
+            orderBy = COLUMN_INGREDIENT_POSITION,
+        ) {
+            it.getString(0) to RecipeIngredient(id = it.getString(1), name = it.getString(2), quantity = it.getInt(3))
+        }.groupBy({ it.first }, { it.second })
 
-        val recipes = mutableListOf<Recipe>()
-        db.query(
-            TABLE_RECIPES,
-            arrayOf(COLUMN_RECIPE_ID, COLUMN_RECIPE_NAME),
-            null,
-            null,
-            null,
-            null,
-            null,
-        ).use { c ->
-            while (c.moveToNext()) {
-                val id = c.getString(0)
-                recipes += Recipe(id = id, name = c.getString(1), ingredients = ingredients[id].orEmpty())
-            }
+        db.readAll(table = TABLE_RECIPES, columns = arrayOf(COLUMN_RECIPE_ID, COLUMN_RECIPE_NAME)) {
+            val id = it.getString(0)
+            Recipe(id = id, name = it.getString(1), ingredients = ingredients[id].orEmpty())
         }
-        recipes
     }
 
     /** Speichert das Rezept mit allen Zutaten und ersetzt dabei den vorherigen Stand. */
@@ -484,5 +310,37 @@ class ShoppingDatabaseHelper(context: Context) : SQLiteOpenHelper(
             delete(TABLE_INGREDIENTS, "$COLUMN_INGREDIENT_RECIPE_ID = ?", arrayOf(recipeId))
             delete(TABLE_RECIPES, "$COLUMN_RECIPE_ID = ?", arrayOf(recipeId))
         }
+    }
+
+    private fun <T> SQLiteDatabase.readAll(
+        table: String,
+        columns: Array<String>,
+        selection: String? = null,
+        selectionArgs: Array<String>? = null,
+        orderBy: String? = null,
+        map: (Cursor) -> T,
+    ): List<T> = query(table, columns, selection, selectionArgs, null, null, orderBy).use { cursor ->
+        buildList { while (cursor.moveToNext()) add(map(cursor)) }
+    }
+
+    private fun ShoppingList.toValues() = ContentValues().apply {
+        put(COLUMN_LIST_ID, id)
+        put(COLUMN_LIST_NAME, name)
+        put(COLUMN_LIST_CREATED_AT, createdAt)
+        put(COLUMN_LIST_IS_ARCHIVED, if (isArchived) 1 else 0)
+    }
+
+    private fun ShoppingItem.toValues() = ContentValues().apply {
+        put(COLUMN_ID, id)
+        put(COLUMN_ITEM_LIST_ID, listId)
+        put(COLUMN_NAME, name)
+        put(COLUMN_QUANTITY, quantity)
+        put(COLUMN_STORE, store)
+        put(COLUMN_IS_CHECKED, if (isChecked) 1 else 0)
+    }
+
+    private fun Store.toValues() = ContentValues().apply {
+        put(COLUMN_STORE_NAME, name)
+        put(COLUMN_STORE_COLOR, colorHex)
     }
 }

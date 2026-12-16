@@ -6,19 +6,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -94,24 +89,18 @@ internal fun StoreForm(
             }
         }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = startPadding, end = if (store == null) 10.dp else 6.dp, top = 2.dp, bottom = 10.dp),
+        InputRow(
+            value = name,
+            onValueChange = { name = it },
+            placeholder = if (store == null) "Neues Geschäft" else "Name des Geschäfts",
+            onDone = { confirm() },
+            capitalization = KeyboardCapitalization.Words,
+            isBelowChips = true,
+            startPadding = startPadding,
+            endPadding = if (store == null) 10.dp else 6.dp,
         ) {
-            InputTextField(
-                value = name,
-                onValueChange = { name = it },
-                placeholder = if (store == null) "Neues Geschäft" else "Name des Geschäfts",
-                onDone = { confirm() },
-                capitalization = KeyboardCapitalization.Words,
-                modifier = Modifier.weight(1f),
-            )
             if (store == null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                InputActionButton(
-                    icon = Icons.Default.Add,
+                AddButton(
                     contentDescription = "Geschäft hinzufügen",
                     enabled = isValid,
                     onClick = { confirm() },

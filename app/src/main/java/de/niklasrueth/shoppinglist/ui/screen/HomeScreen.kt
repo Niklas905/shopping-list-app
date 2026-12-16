@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -47,9 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,40 +54,44 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.niklasrueth.shoppinglist.config.StoreConfig
 import de.niklasrueth.shoppinglist.data.ShoppingRepository
 import de.niklasrueth.shoppinglist.model.Recipe
 import de.niklasrueth.shoppinglist.model.RecipeIngredient
-import de.niklasrueth.shoppinglist.model.ShoppingItem
+import de.niklasrueth.shoppinglist.model.Season
 import de.niklasrueth.shoppinglist.model.ShoppingList
 import de.niklasrueth.shoppinglist.model.Store
 import de.niklasrueth.shoppinglist.model.groupByStoreOpenFirst
-import de.niklasrueth.shoppinglist.model.mergeItems
 import de.niklasrueth.shoppinglist.model.suggestionsFor
+import de.niklasrueth.shoppinglist.ui.ListsState
+import de.niklasrueth.shoppinglist.ui.WriteQueue
 import de.niklasrueth.shoppinglist.ui.components.AddItemSection
+import de.niklasrueth.shoppinglist.ui.components.DeleteButton
 import de.niklasrueth.shoppinglist.ui.components.DeleteConfirmation
 import de.niklasrueth.shoppinglist.ui.components.EditableListTitle
 import de.niklasrueth.shoppinglist.ui.components.InputBox
 import de.niklasrueth.shoppinglist.ui.components.RecipeIcon
+import de.niklasrueth.shoppinglist.ui.components.SeasonalBackground
 import de.niklasrueth.shoppinglist.ui.components.StoreCategoryCard
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 /** Was die Leiste oben gerade zeigt. */
@@ -143,233 +144,43 @@ private val ArchiveIconVector: ImageVector
 
 @Composable
 fun HomeScreen(
-    repository: ShoppingRepository? = null,
+    lists: ListsState,
     recipes: List<Recipe> = emptyList(),
     stores: List<Store> = emptyList(),
     selectedStore: Store? = null,
     onSelectStore: (Store?) -> Unit = {},
-    itemsVersion: Int = 0,
+    season: Season? = null,
+    isCovered: Boolean = false,
     onOpenRecipes: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
-    val isPreview = LocalInspectionMode.current
     val coroutineScope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-    val allLists = remember { mutableStateListOf<ShoppingList>() }
-    var activeListId by remember { mutableStateOf<String?>(null) }
-
-    val shoppingItems = remember { mutableStateListOf<ShoppingItem>() }
+    val currentList = lists.current
+    val shoppingItems = lists.items
     var newItemText by remember { mutableStateOf("") }
     var titleMode by remember { mutableStateOf(TitleMode.SHOW) }
     // Zugeklappte Geschäfte, getrennt je Liste (Schlüssel: Listen-ID und Geschäft)
     var collapsedStores by rememberSaveable { mutableStateOf(setOf<String>()) }
 
-    val currentList = allLists.find { it.id == activeListId }
-
-    // Laden der Einkaufslisten & Geschäfte beim Start
-    LaunchedEffect(Unit) {
-        if (!isPreview && repository != null) {
-            val lists = repository.getLists()
-            allLists.clear()
-            allLists.addAll(lists)
-
-            val active = lists.find { !it.isArchived } ?: lists.firstOrNull()
-            activeListId = active?.id
-
-            if (active != null) {
-                val items = repository.getItemsForList(active.id)
-                shoppingItems.clear()
-                shoppingItems.addAll(items)
-            }
-        } else {
-            val mockList = ShoppingList()
-            allLists.clear()
-            allLists.add(mockList)
-            activeListId = mockList.id
-        }
+    fun handleSelectList(list: ShoppingList) {
+        lists.open(list)
+        coroutineScope.launch { drawerState.close() }
     }
 
-    // Umbenannte oder gelöschte Geschäfte ändern auch die Einträge der offenen Liste
-    LaunchedEffect(itemsVersion) {
-        val listId = activeListId
-        if (itemsVersion > 0 && listId != null && repository != null) {
-            val items = repository.getItemsForList(listId)
-            shoppingItems.clear()
-            shoppingItems.addAll(items)
-        }
-    }
-
-    fun handleSelectList(targetList: ShoppingList) {
-        activeListId = targetList.id
-        coroutineScope.launch {
-            drawerState.close()
-            if (!isPreview && repository != null) {
-                val items = repository.getItemsForList(targetList.id)
-                shoppingItems.clear()
-                shoppingItems.addAll(items)
-            }
-        }
-    }
-
-    // Erstellt eine weitere aktive Liste
-    fun handleCreateNewActiveList() {
-        coroutineScope.launch {
-            val baseName = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-            var finalName = baseName
-            var counter = 1
-            while (allLists.any { it.name.equals(finalName, ignoreCase = true) }) {
-                counter++
-                finalName = "$baseName ($counter)"
-            }
-
-            if (!isPreview && repository != null) {
-                val newList = repository.createActiveList(finalName)
-                val updatedLists = repository.getLists()
-                allLists.clear()
-                allLists.addAll(updatedLists)
-                activeListId = newList.id
-
-                val items = repository.getItemsForList(newList.id)
-                shoppingItems.clear()
-                shoppingItems.addAll(items)
-            } else {
-                val newList = ShoppingList(name = finalName, isArchived = false)
-                allLists.add(0, newList)
-                activeListId = newList.id
-                shoppingItems.clear()
-            }
-        }
-    }
-
-    // Archiviert die aktuelle Liste. Erstellt nur dann eine neue leere Liste, wenn keine aktive mehr existiert.
-    fun handleArchiveList() {
-        val targetList = currentList ?: return
-        if (targetList.isArchived) return
-
-        coroutineScope.launch {
-            if (!isPreview && repository != null) {
-                // Aktuelle Liste archivieren
-                val archivedList = targetList.copy(isArchived = true)
-                repository.updateList(archivedList)
-
-                val updatedLists = repository.getLists()
-                allLists.clear()
-                allLists.addAll(updatedLists)
-
-                val existingActiveList = allLists.find { !it.isArchived }
-
-                if (existingActiveList != null) {
-                    activeListId = existingActiveList.id
-                    val items = repository.getItemsForList(existingActiveList.id)
-                    shoppingItems.clear()
-                    shoppingItems.addAll(items)
-                } else {
-                    val baseName = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-                    var finalName = baseName
-                    var counter = 1
-                    while (allLists.any { it.name.equals(finalName, ignoreCase = true) }) {
-                        counter++
-                        finalName = "$baseName ($counter)"
-                    }
-
-                    val newList = repository.createActiveList(finalName)
-                    val reloadedLists = repository.getLists()
-                    allLists.clear()
-                    allLists.addAll(reloadedLists)
-                    activeListId = newList.id
-
-                    val items = repository.getItemsForList(newList.id)
-                    shoppingItems.clear()
-                    shoppingItems.addAll(items)
-                }
-            } else {
-                val index = allLists.indexOfFirst { it.id == targetList.id }
-                if (index != -1) {
-                    allLists[index] = targetList.copy(isArchived = true)
-                }
-
-                val existingActiveList = allLists.find { !it.isArchived }
-                if (existingActiveList != null) {
-                    activeListId = existingActiveList.id
-                    shoppingItems.clear()
-                } else {
-                    val baseName = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
-                    val newList = ShoppingList(name = baseName, isArchived = false)
-                    allLists.add(0, newList)
-                    activeListId = newList.id
-                    shoppingItems.clear()
-                }
-            }
-        }
-    }
-
-    fun handleDeleteList() {
-        val targetList = currentList ?: return
-        coroutineScope.launch {
-            if (!isPreview && repository != null) {
-                repository.deleteList(targetList.id)
-                val updatedLists = repository.getLists()
-                allLists.clear()
-                allLists.addAll(updatedLists)
-
-                val nextList = allLists.find { !it.isArchived } ?: allLists.firstOrNull()
-                if (nextList != null) {
-                    activeListId = nextList.id
-                    val items = repository.getItemsForList(nextList.id)
-                    shoppingItems.clear()
-                    shoppingItems.addAll(items)
-                } else {
-                    handleCreateNewActiveList()
-                }
-            } else {
-                allLists.removeIf { it.id == targetList.id }
-                val nextList = allLists.find { !it.isArchived } ?: allLists.firstOrNull()
-                if (nextList != null) {
-                    activeListId = nextList.id
-                    shoppingItems.clear()
-                } else {
-                    handleCreateNewActiveList()
-                }
-            }
-        }
-    }
-
-    fun handleRenameList(targetList: ShoppingList, newName: String) {
-        val index = allLists.indexOfFirst { it.id == targetList.id }
-        if (index == -1 || allLists[index].name == newName) return
-        val updated = allLists[index].copy(name = newName)
-        allLists[index] = updated
-        coroutineScope.launch {
-            repository?.updateList(updated)
-        }
-    }
-
-    /** Fügt Einträge beim gewählten Geschäft hinzu. Was dort schon offen steht, bekommt nur eine höhere Menge. */
     fun addToList(newItems: List<RecipeIngredient>) {
-        val targetListId = activeListId ?: return
-        if (currentList?.isArchived != false) return
+        val list = currentList ?: return
         val storeName = selectedStore?.name ?: StoreConfig.NO_STORE
-        val merge = shoppingItems.mergeItems(newItems, targetListId, storeName)
-        merge.updated.forEach { item ->
-            shoppingItems[shoppingItems.indexOfFirst { it.id == item.id }] = item
-        }
-        shoppingItems.addAll(merge.added)
+        lists.addItems(newItems, storeName)
         // Neue Einträge sollen sichtbar sein, auch wenn das Geschäft zugeklappt war
-        collapsedStores = collapsedStores - "$targetListId|$storeName"
+        collapsedStores = collapsedStores - "${list.id}|$storeName"
         newItemText = ""
-        coroutineScope.launch {
-            merge.updated.forEach { repository?.updateItem(it) }
-            merge.added.forEach { repository?.addItem(it) }
-        }
     }
 
     fun handleAddItem() {
         if (newItemText.isNotBlank()) addToList(listOf(RecipeIngredient(name = newItemText.trim())))
     }
-
-    val activeLists = allLists.filter { !it.isArchived }.sortedByDescending { it.createdAt }
-    val archivedLists = allLists.filter { it.isArchived }.sortedByDescending { it.createdAt }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -384,27 +195,27 @@ fun HomeScreen(
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     item { DrawerSectionTitle("Aktiv") }
-                    if (activeLists.isEmpty()) {
+                    if (lists.activeLists.isEmpty()) {
                         item { DrawerHint("Keine aktiven Listen") }
                     }
-                    items(items = activeLists, key = { list -> list.id }) { list ->
+                    items(items = lists.activeLists, key = { list -> list.id }) { list ->
                         DrawerItem(
                             label = list.name,
                             icon = Icons.Default.ShoppingCart,
-                            isSelected = list.id == activeListId,
+                            isSelected = list.id == currentList?.id,
                             onClick = { handleSelectList(list) },
                         )
                     }
 
                     item { DrawerSectionTitle("Archiv") }
-                    if (archivedLists.isEmpty()) {
+                    if (lists.archivedLists.isEmpty()) {
                         item { DrawerHint("Keine archivierten Listen") }
                     }
-                    items(items = archivedLists, key = { list -> list.id }) { list ->
+                    items(items = lists.archivedLists, key = { list -> list.id }) { list ->
                         DrawerItem(
                             label = list.name,
                             icon = ArchiveIconVector,
-                            isSelected = list.id == activeListId,
+                            isSelected = list.id == currentList?.id,
                             onClick = { handleSelectList(list) },
                         )
                     }
@@ -451,109 +262,84 @@ fun HomeScreen(
 
         // Ohne Scaffold/Surface muss die helle Symbolfarbe selbst gesetzt werden
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(background),
-                ) {
-                    if (shoppingItems.isEmpty()) {
-                        Text(
-                            text = if (isArchived) {
-                                "Diese archivierte Einkaufsliste enthält keine Einträge."
-                            } else {
-                                "Noch nichts auf der Liste."
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(top = topBarHeight, bottom = bottomBarHeight)
-                                .padding(horizontal = 32.dp),
-                        )
-                    } else {
-                        val groupedItems = shoppingItems.groupByStoreOpenFirst()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(background),
+            ) {
+                // Liegt hinter allem, auch hinter Titel und Eingabe
+                if (season != null) SeasonalBackground(season = season, isMoving = !isCovered)
 
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = topBarHeight + 8.dp,
-                                bottom = bottomBarHeight + 8.dp,
+                if (shoppingItems.isEmpty()) {
+                    Text(
+                        text = if (isArchived) {
+                            "Diese archivierte Einkaufsliste enthält keine Einträge."
+                        } else {
+                            "Noch nichts auf der Liste."
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(top = topBarHeight, bottom = bottomBarHeight)
+                            .padding(horizontal = 32.dp),
+                    )
+                } else {
+                    val groupedItems = shoppingItems.groupByStoreOpenFirst()
+
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .fadeBehindBars(
+                                topBar = { topBarHeight + 8.dp },
+                                bottomBar = { if (isArchived) 0.dp else bottomBarHeight },
                             ),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            items(
-                                items = groupedItems.keys.toList(),
-                                key = { storeName -> storeName },
-                            ) { storeName ->
-                                val itemsInStore = groupedItems[storeName] ?: emptyList()
-                                val matchedStore = stores.find { it.name.equals(storeName, ignoreCase = true) }
-                                val collapseKey = "$activeListId|$storeName"
-                                val isExpanded = collapseKey !in collapsedStores
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = topBarHeight + 8.dp,
+                            bottom = bottomBarHeight + 8.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(
+                            items = groupedItems.keys.toList(),
+                            key = { storeName -> storeName },
+                        ) { storeName ->
+                            val itemsInStore = groupedItems[storeName] ?: emptyList()
+                            val matchedStore = stores.find { it.name.equals(storeName, ignoreCase = true) }
+                            val collapseKey = "${currentList?.id}|$storeName"
+                            val isExpanded = collapseKey !in collapsedStores
 
-                                StoreCategoryCard(
-                                    storeName = storeName.takeIf { it != StoreConfig.NO_STORE },
-                                    storeColor = matchedStore?.color,
-                                    items = itemsInStore,
-                                    isReadOnly = isArchived,
-                                    isExpanded = isExpanded,
-                                    onToggleExpanded = {
-                                        collapsedStores = if (isExpanded) collapsedStores + collapseKey else collapsedStores - collapseKey
-                                    },
-                                    onToggleChecked = { item ->
-                                        val index = shoppingItems.indexOfFirst { it.id == item.id }
-                                        if (index != -1) {
-                                            val updatedItem = item.copy(isChecked = !item.isChecked)
-                                            // Scrollposition halten, statt einer verschobenen Geschäftskarte zu folgen
-                                            listState.requestScrollToItem(
-                                                listState.firstVisibleItemIndex,
-                                                listState.firstVisibleItemScrollOffset,
-                                            )
-                                            shoppingItems[index] = updatedItem
-                                            coroutineScope.launch {
-                                                repository?.updateItem(updatedItem)
-                                            }
-                                        }
-                                    },
-                                    onQuantityChange = { item, newQuantity ->
-                                        if (newQuantity <= 0) {
-                                            shoppingItems.removeIf { it.id == item.id }
-                                            coroutineScope.launch {
-                                                repository?.deleteItem(item.id)
-                                            }
-                                        } else {
-                                            val index = shoppingItems.indexOfFirst { it.id == item.id }
-                                            if (index != -1) {
-                                                val updatedItem = item.copy(quantity = newQuantity)
-                                                shoppingItems[index] = updatedItem
-                                                coroutineScope.launch {
-                                                    repository?.updateItem(updatedItem)
-                                                }
-                                            }
-                                        }
-                                    },
-                                )
-                            }
+                            StoreCategoryCard(
+                                storeName = storeName.takeIf { it != StoreConfig.NO_STORE },
+                                storeColor = matchedStore?.color,
+                                items = itemsInStore,
+                                isReadOnly = isArchived,
+                                isExpanded = isExpanded,
+                                onToggleExpanded = {
+                                    collapsedStores = if (isExpanded) collapsedStores + collapseKey else collapsedStores - collapseKey
+                                },
+                                onToggleChecked = { item ->
+                                    // Scrollposition halten, statt einer verschobenen Geschäftskarte zu folgen
+                                    listState.requestScrollToItem(
+                                        listState.firstVisibleItemIndex,
+                                        listState.firstVisibleItemScrollOffset,
+                                    )
+                                    lists.updateItem(item.copy(isChecked = !item.isChecked))
+                                },
+                                onQuantityChange = { item, newQuantity ->
+                                    if (newQuantity <= 0) {
+                                        lists.deleteItem(item)
+                                    } else {
+                                        lists.updateItem(item.copy(quantity = newQuantity))
+                                    }
+                                },
+                            )
                         }
                     }
-
-                    // Die Liste verschwindet weich unter der Leiste, damit Titel und Uhrzeit lesbar bleiben
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    0f to background,
-                                    0.88f to background,
-                                    1f to background.copy(alpha = 0f),
-                                ),
-                            )
-                            .height(topBarHeight + 8.dp),
-                    )
                 }
 
                 // Tippen neben die Leiste beendet Umbenennen und Löschrückfrage
@@ -594,7 +380,7 @@ fun HomeScreen(
                             onCancel = { titleMode = TitleMode.SHOW },
                             onConfirm = {
                                 titleMode = TitleMode.SHOW
-                                handleDeleteList()
+                                lists.deleteCurrent()
                             },
                             modifier = Modifier.weight(1f),
                         )
@@ -606,7 +392,7 @@ fun HomeScreen(
                             onFinishEditing = { newName ->
                                 titleMode = TitleMode.SHOW
                                 if (currentList != null && newName != null) {
-                                    handleRenameList(currentList, newName)
+                                    lists.rename(currentList, newName)
                                 }
                             },
                             modifier = Modifier.weight(1f),
@@ -624,21 +410,18 @@ fun HomeScreen(
                         Row {
                             // Archivierte Listen lassen sich endgültig löschen, aktive archivieren
                             if (isArchived) {
-                                IconButton(onClick = { titleMode = TitleMode.CONFIRM_DELETE }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = "Einkaufsliste endgültig löschen",
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                }
+                                DeleteButton(
+                                    contentDescription = "Einkaufsliste endgültig löschen",
+                                    onClick = { titleMode = TitleMode.CONFIRM_DELETE },
+                                )
                             } else {
-                                IconButton(onClick = { handleArchiveList() }) {
+                                IconButton(onClick = { lists.archiveCurrent() }) {
                                     Icon(
                                         imageVector = ArchiveIconVector,
                                         contentDescription = "Liste archivieren",
                                     )
                                 }
-                                IconButton(onClick = { handleCreateNewActiveList() }) {
+                                IconButton(onClick = { lists.create() }) {
                                     Icon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = "Weitere aktive Einkaufsliste erstellen",
@@ -654,7 +437,7 @@ fun HomeScreen(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .onSizeChanged { bottomBarHeight = with(density) { it.height.toDp() } }
-                        .then(if (isArchived) Modifier else Modifier.inputBackground(background))
+                        .then(if (isArchived) Modifier else Modifier.inputArea())
                         .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
                 ) {
                     // Eingabebereich nur anzeigen, wenn die Liste aktiv ist
@@ -680,14 +463,37 @@ fun HomeScreen(
 
 private val InputFadeHeight = 16.dp
 
-/** Lässt die Liste über dem Eingabebereich weich auslaufen und fängt Tippen auf verdeckte Einträge ab. */
-private fun Modifier.inputBackground(color: Color): Modifier = this
+/** Platz zum Auslaufen der Liste über der Eingabe. Fängt auch Tippen auf verdeckte Einträge ab. */
+private fun Modifier.inputArea(): Modifier = this
     .pointerInput(Unit) { detectTapGestures {} }
-    .drawBehind {
-        val fade = InputFadeHeight.toPx()
-        drawRect(Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), endY = fade))
-    }
     .padding(top = InputFadeHeight)
+
+/**
+ * Lässt die Liste unter den Leisten oben und unten weich verschwinden, damit Titel und Uhrzeit lesbar bleiben.
+ * Blendet die Liste selbst aus, statt sie zu übermalen, damit der Hintergrund sichtbar bleibt.
+ */
+private fun Modifier.fadeBehindBars(topBar: () -> Dp, bottomBar: () -> Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val top = topBar().toPx()
+        drawRect(
+            brush = Brush.verticalGradient(0.88f to Color.Transparent, 1f to Color.Black, endY = top),
+            blendMode = BlendMode.DstIn,
+        )
+        val bottom = bottomBar().toPx()
+        if (bottom > 0f) {
+            val start = size.height - bottom
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startY = start,
+                    endY = start + InputFadeHeight.toPx(),
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
 
 @Composable
 private fun DrawerSectionTitle(text: String) {
@@ -734,7 +540,9 @@ private fun DrawerItem(
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
+    val repository = ShoppingRepository(LocalContext.current)
+    val scope = rememberCoroutineScope()
     EinkaufslisteTheme {
-        HomeScreen()
+        HomeScreen(lists = remember { ListsState(repository, WriteQueue(scope)) })
     }
 }
