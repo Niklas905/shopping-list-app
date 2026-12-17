@@ -4,44 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Klemmbrett Papier (Zentriert im sicheren Bereich) -->
+    <!-- Einkaufstasche mit Haken: Einkauf erledigt -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,30 H70 C72.2,30 74,31.8 74,34 V76 C74,78.2 72.2,80 70,80 H38 C35.8,80 34,78.2 34,76 V34 C34,31.8 35.8,30 38,30 Z" />
-
-    <!-- Klemme oben -->
+        android:pathData="M46,42.5 V39 A8,8 0 0 1 62,39 V42.5"
+        android:strokeColor="#F4EFE4"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round" />
     <path
-        android:fillColor="#0284C7"
-        android:pathData="M45,25 H63 C64.1,25 65,25.9 65,27 V32 H43 V27 C43,25.9 43.9,25 45,25 Z" />
+        android:fillColor="#F4EFE4"
+        android:pathData="M38.5,42.5 H69.5 Q72,42.5 71.8,45 L70.2,72.8 Q69.9,77.5 65.3,77.5 H42.7 Q38.1,77.5 37.8,72.8 L36.2,45 Q36,42.5 38.5,42.5 Z" />
+    <!-- Umschlag am oberen Rand -->
     <path
-        android:fillColor="#38BDF8"
-        android:pathData="M49,23 H59 C59.6,23 60,23.4 60,24 V26 H48 V24 C48,23.4 48.4,23 49,23 Z" />
-
-    <!-- Eintrag 1: Abgehakt (Grüner Haken + Linie) -->
+        android:fillColor="#DCD3C1"
+        android:pathData="M36.35,43.4 Q36.9,42.5 38.5,42.5 H69.5 Q71.1,42.5 71.65,43.4 L71.55,46.5 H36.45 Z" />
     <path
-        android:fillColor="#10B981"
-        android:pathData="M39.5,41 L41.2,42.7 L44.2,38.8 L45.2,39.6 L41.2,44.5 L38.5,41.8 Z" />
-    <path
-        android:fillColor="#94A3B8"
-        android:pathData="M47,40.5 H66 V42.5 H47 Z" />
-
-    <!-- Eintrag 2: Abgehakt (Grüner Haken + Linie) -->
-    <path
-        android:fillColor="#10B981"
-        android:pathData="M39.5,52 L41.2,53.7 L44.2,49.8 L45.2,50.6 L41.2,55.5 L38.5,52.8 Z" />
-    <path
-        android:fillColor="#94A3B8"
-        android:pathData="M47,51.5 H63 V53.5 H47 Z" />
-
-    <!-- Eintrag 3: Offener Eintrag (Blaue Checkbox + Linie) -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="1.5"
-        android:pathData="M39,61 H44 V66 H39 Z" />
-    <path
-        android:fillColor="#1E293B"
-        android:pathData="M47,62.5 H65 V64.5 H47 Z" />
-
+        android:fillColor="#22432F"
+        android:pathData="M46.91,59.09 L51.2,63.37 L61.09,53.49 A2,2 0 0 1 63.91,56.31 L52.61,67.61 A2,2 0 0 1 49.79,67.61 L44.09,61.91 A2,2 0 0 1 46.91,59.09 Z" />
 </vector>
