@@ -143,7 +143,7 @@ private val OpenInNewIcon: ImageVector = ImageVector.Builder(
     fill = SolidColor(Color.Black),
 ).build()
 
-/** Zeile, die eine Webseite im Browser öffnet. Darunter steht die Adresse ohne https://. */
+/** Zeile, die eine Webseite im Browser öffnet. Die Adresse selbst bleibt verborgen. */
 @Composable
 internal fun LinkRow(title: String, url: String) {
     val uriHandler = LocalUriHandler.current
@@ -155,16 +155,14 @@ internal fun LinkRow(title: String, url: String) {
                 // Ohne Browser auf dem Gerät passiert einfach nichts
                 runCatching { uriHandler.openUri(url) }
             }
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            .heightIn(min = 54.dp)
+            .padding(horizontal = 16.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = url.removePrefix("https://"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
+        )
         Spacer(modifier = Modifier.width(16.dp))
         Icon(
             imageVector = OpenInNewIcon,
