@@ -116,4 +116,10 @@
     <string name="season_winter_description">Snøfall, 1. til 31. desember</string>
     <string name="season_christmas">Jul</string>
     <string name="season_christmas_description">Slede, 24. og 25. desember</string>
+
+    <!-- Info -->
+    <string name="info">Info</string>
+    <string name="source_code">Kildekode</string>
+    <string name="website">Nettsted</string>
+    <string name="open_in_browser">Åpne i nettleseren</string>
 </resources>

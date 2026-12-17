@@ -116,4 +116,10 @@
     <string name="season_winter_description">Snowfall, December 1 to 31</string>
     <string name="season_christmas">Christmas</string>
     <string name="season_christmas_description">Sleigh, December 24 and 25</string>
+
+    <!-- Info -->
+    <string name="info">Info</string>
+    <string name="source_code">Source code</string>
+    <string name="website">Website</string>
+    <string name="open_in_browser">Open in browser</string>
 </resources>

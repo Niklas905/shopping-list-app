@@ -118,4 +118,10 @@
     <string name="season_winter_description">Nevada, del 1 al 31 de diciembre</string>
     <string name="season_christmas">Navidad</string>
     <string name="season_christmas_description">Trineo, 24 y 25 de diciembre</string>
+
+    <!-- Info -->
+    <string name="info">Información</string>
+    <string name="source_code">Código fuente</string>
+    <string name="website">Sitio web</string>
+    <string name="open_in_browser">Abrir en el navegador</string>
 </resources>

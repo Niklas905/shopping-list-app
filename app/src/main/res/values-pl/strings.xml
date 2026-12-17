@@ -120,4 +120,10 @@
     <string name="season_winter_description">Opady śniegu, od 1 do 31 grudnia</string>
     <string name="season_christmas">Boże Narodzenie</string>
     <string name="season_christmas_description">Sanie, 24 i 25 grudnia</string>
+
+    <!-- Info -->
+    <string name="info">Informacje</string>
+    <string name="source_code">Kod źródłowy</string>
+    <string name="website">Strona internetowa</string>
+    <string name="open_in_browser">Otwórz w przeglądarce</string>
 </resources>

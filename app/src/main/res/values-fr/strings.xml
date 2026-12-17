@@ -118,4 +118,10 @@
     <string name="season_winter_description">Chutes de neige, du 1er au 31 décembre</string>
     <string name="season_christmas">Noël</string>
     <string name="season_christmas_description">Traîneau, 24 et 25 décembre</string>
+
+    <!-- Info -->
+    <string name="info">Infos</string>
+    <string name="source_code">Code source</string>
+    <string name="website">Site web</string>
+    <string name="open_in_browser">Ouvrir dans le navigateur</string>
 </resources>

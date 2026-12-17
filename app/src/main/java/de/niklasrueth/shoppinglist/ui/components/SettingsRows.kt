@@ -21,8 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import de.niklasrueth.shoppinglist.R
 
 /** Zeile, die auf eine Unterseite führt. */
 @Composable
@@ -118,5 +125,52 @@ internal fun ChoiceRow(
                 modifier = Modifier.size(20.dp),
             )
         }
+    }
+}
+
+/** Pfeil aus einem Kasten heraus: Der Link führt aus der App hinaus. */
+private val OpenInNewIcon: ImageVector = ImageVector.Builder(
+    name = "OpenInNew",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).addPath(
+    pathData = addPathNodes(
+        "M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z" +
+            "M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
+    ),
+    fill = SolidColor(Color.Black),
+).build()
+
+/** Zeile, die eine Webseite im Browser öffnet. Darunter steht die Adresse ohne https://. */
+@Composable
+internal fun LinkRow(title: String, url: String) {
+    val uriHandler = LocalUriHandler.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = stringResource(R.string.open_in_browser)) {
+                // Ohne Browser auf dem Gerät passiert einfach nichts
+                runCatching { uriHandler.openUri(url) }
+            }
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = url.removePrefix("https://"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(modifier = Modifier.width(16.dp))
+        Icon(
+            imageVector = OpenInNewIcon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }

@@ -25,6 +25,7 @@ import de.niklasrueth.shoppinglist.model.AppLanguage
 import de.niklasrueth.shoppinglist.model.SeasonalDesigns
 import de.niklasrueth.shoppinglist.model.ThemeMode
 import de.niklasrueth.shoppinglist.ui.components.ChoiceRow
+import de.niklasrueth.shoppinglist.ui.components.LinkRow
 import de.niklasrueth.shoppinglist.ui.components.ListCard
 import de.niklasrueth.shoppinglist.ui.components.NavigationRow
 import de.niklasrueth.shoppinglist.ui.components.PageSurface
@@ -32,6 +33,9 @@ import de.niklasrueth.shoppinglist.ui.components.PageTitle
 import de.niklasrueth.shoppinglist.ui.components.RowDivider
 import de.niklasrueth.shoppinglist.ui.components.SwitchRow
 import de.niklasrueth.shoppinglist.ui.theme.EinkaufslisteTheme
+
+private const val SOURCE_CODE_URL = "https://github.com/Niklas905/shopping-list-app"
+private const val WEBSITE_URL = "https://niklasrueth.com"
 
 @Composable
 fun SettingsScreen(
@@ -126,6 +130,15 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            SectionTitle(stringResource(R.string.info))
+            ListCard {
+                LinkRow(title = stringResource(R.string.source_code), url = SOURCE_CODE_URL)
+                RowDivider()
+                LinkRow(title = stringResource(R.string.website), url = WEBSITE_URL)
+            }
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
